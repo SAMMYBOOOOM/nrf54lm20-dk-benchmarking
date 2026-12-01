@@ -9,6 +9,7 @@
  */
 
 #include <errno.h>
+#include <string.h>
 #include <uart_async_adapter.h>
 
 #include <zephyr/device.h>
@@ -41,9 +42,6 @@ LOG_MODULE_REGISTER(LOG_MODULE_NAME);
 
 /* UART payload buffer element size. */
 #define UART_BUF_SIZE 20
-
-#define KEY_PASSKEY_ACCEPT DK_BTN1_MSK
-#define KEY_PASSKEY_REJECT DK_BTN2_MSK
 
 #define NUS_WRITE_TIMEOUT K_MSEC(150)
 #define UART_WAIT_FOR_BUF_DELAY K_MSEC(50)
@@ -305,12 +303,20 @@ static int uart_init(void) {
 
 static void discovery_complete(struct bt_gatt_dm *dm, void *context) {
   struct bt_nus_client *nus = context;
+  int err;
+
   LOG_INF("Service discovery completed");
 
   bt_gatt_dm_data_print(dm);
 
   bt_nus_handles_assign(dm, nus);
-  bt_nus_subscribe_receive(nus);
+
+  err = bt_nus_subscribe_receive(nus);
+  if (err) {
+    LOG_WRN("Subscribe to NUS TX failed (err %d)", err);
+  } else {
+    LOG_INF("Subscribed to NUS TX notifications");
+  }
 
   bt_gatt_dm_data_release(dm);
 }
@@ -385,7 +391,11 @@ static void connected(struct bt_conn *conn, uint8_t conn_err) {
     LOG_WRN("MTU exchange failed (err %d)", err);
   }
 
-  err = bt_conn_set_security(conn, BT_SECURITY_L2);
+  /* The peripheral_uart sample with NUS security enabled requires an
+   * encrypted AND authenticated link (LE Secure Connections, numeric
+   * comparison). Ask for the highest level so pairing is authenticated.
+   */
+  err = bt_conn_set_security(conn, BT_SECURITY_L4);
   if (err) {
     LOG_WRN("Failed to set security: %d", err);
 
@@ -556,6 +566,38 @@ static void scan_init(void) {
   LOG_INF("Scan module initialized");
 }
 
+/* ------------------------------------------------------------------ */
+/* Pairing / authentication callbacks                                  */
+/* ------------------------------------------------------------------ */
+
+static void auth_passkey_display(struct bt_conn *conn, unsigned int passkey) {
+  char addr[BT_ADDR_LE_STR_LEN];
+
+  bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
+
+  LOG_INF("Passkey for %s: %06u", addr, passkey);
+}
+
+/* Numeric comparison. For bench testing this auto-accepts on the central.
+ * Compare the number in the log with the one shown by the peripheral, and
+ * press Button 1 on the peripheral to accept there.
+ * For a real product, replace this with a button / UART confirmation and
+ * call bt_conn_auth_passkey_confirm() or bt_conn_auth_cancel() accordingly.
+ */
+static void auth_passkey_confirm(struct bt_conn *conn, unsigned int passkey) {
+  char addr[BT_ADDR_LE_STR_LEN];
+  int err;
+
+  bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
+
+  LOG_INF("Confirm passkey for %s: %06u (auto-accepting)", addr, passkey);
+
+  err = bt_conn_auth_passkey_confirm(conn);
+  if (err) {
+    LOG_WRN("Passkey confirm failed (err %d)", err);
+  }
+}
+
 static void auth_cancel(struct bt_conn *conn) {
   char addr[BT_ADDR_LE_STR_LEN];
 
@@ -582,6 +624,8 @@ static void pairing_failed(struct bt_conn *conn, enum bt_security_err reason) {
 }
 
 static struct bt_conn_auth_cb conn_auth_callbacks = {
+    .passkey_display = auth_passkey_display,
+    .passkey_confirm = auth_passkey_confirm,
     .cancel = auth_cancel,
 };
 
