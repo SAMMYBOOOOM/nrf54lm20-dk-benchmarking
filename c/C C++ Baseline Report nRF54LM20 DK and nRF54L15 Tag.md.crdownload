@@ -1,0 +1,88 @@
+# C/C++ Baseline Report: nRF54LM20 DK and nRF54L15 Tag
+
+Dec 1, 2026 · @Sam
+
+A minimal Zephyr build on the nRF54LM20 DK uses about 32 KB of flash and 6 KB of RAM, Bluetooth multiplies that roughly 6 to 7 times, and System OFF cuts average current to 64 µA, about five times below Blinky. These C/C++ results are the baseline for the EM Script comparison.
+
+## Method
+
+All applications are built with Zephyr in the nRF Connect SDK v3.4.1. Memory is the static flash and RAM from the linker’s region summary, cross-checked in the VS Code Memory Report. Current was measured with a Nordic Power Profiler Kit II (PPK2) over a window of about 31 to 42 s per application. Average current is the comparison metric because window lengths differ.
+
+The nRF54LM20 DK builds report 2036 KB of flash and 511 KB of RAM. The nRF54L15 Tag builds report 1524 KB and 256 KB, so absolute sizes are compared within a target.
+
+| Application | Category | Target |
+| --- | --- | --- |
+| Blinky | LED toggle (language baseline) | nRF54LM20 DK |
+| Blinky PWM | LED brightness via PWM | nRF54LM20 DK |
+| Button | GPIO input | nRF54LM20 DK |
+| Threads | Multi-threaded Zephyr sample | nRF54LM20 DK |
+| CoreMark | CPU-bound benchmark | nRF54LM20 DK |
+| System Off | Low-power System OFF sleep | nRF54LM20 DK |
+| Peripheral LBS | BLE LED Button Service | nRF54LM20 DK |
+| Peripheral UART | BLE Nordic UART Service | nRF54LM20 DK |
+| RGB LED | RGB LED control | nRF54L15 Tag |
+| BME688 sensor | Periodic environmental sensor read | nRF54L15 Tag |
+| Central UART | BLE central connecting to the UART peripheral | nRF54L15 Tag |
+
+## Memory Footprint
+
+Bluetooth dominates footprint, while sensor support and System OFF add little.
+
+| Application | Flash (B) | Flash (%) | RAM (B) | RAM (%) | Target |
+| --- | --- | --- | --- | --- | --- |
+| Blinky | 32,348 | 1.55 | 6,168 | 1.18 | LM20 DK |
+| System Off | 33,872 | 1.62 | 6,248 | 1.19 | LM20 DK |
+| Peripheral UART | 192,484 | 9.23 | 37,368 | 7.14 | LM20 DK |
+| Peripheral LBS | 236,964 | 11.37 | 39,764 | 7.60 | LM20 DK |
+| RGB LED | 30,624 | 1.96 | 7,152 | 2.73 | Tag |
+| BME688 sensor | 52,476 | 3.36 | 7,928 | 3.02 | Tag |
+| Central UART | 240,892 | 15.44 | 39,572 | 15.10 | Tag |
+
+**Bluetooth.** Relative to Blinky, Peripheral UART adds about 160 KB of flash and 31 KB of RAM, and Peripheral LBS adds about 205 KB and 34 KB. BLE applications use 7 to 15 percent of RAM, versus 1 to 3 percent for the rest. Peripheral LBS is about 44 KB larger than Peripheral UART, so the GATT service matters. Central UART on the tag is the largest build at 240,892 B.
+
+**Sensor support.** On the tag, the BME688 application uses about 21.9 KB more flash and 0.8 KB more RAM than RGB LED.
+
+**System OFF.** It adds 1,524 B of flash (4.7%) and 80 B of RAM (1.3%) over Blinky. About 1.2 KB (20%) of its 6.11 kB RAM sits in security libraries (PSA crypto and nRF Security), and its ISR tables take 3.40 kB (10.29%) of its 33.06 kB ROM.
+
+**Application code is a small share.** In the Blinky report, the total is 6.03 kB of RAM and 31.69 kB of ROM, and the project’s own source is only 3.40 kB (10.73%) of ROM. The rest is Zephyr, the nrfx HAL and the C library; `__l_vfprintf` alone is 1.13 kB. A language-level difference will be diluted unless the EM Script build removes that overhead.
+
+## Power Consumption
+
+System OFF averages 64.44 µA, the lowest measured, while Blinky PWM, Button, Threads and Peripheral UART all sit near 1.1 mA.
+
+| Application | Average | Max | Window (s) | Charge (mC) |
+| --- | --- | --- | --- | --- |
+| System Off | 64.44 µA | 86.17 mA | 36.06 | 2.32 |
+| Blinky | 339.61 µA | 9.00 mA | 34.84 | 11.83 |
+| Blinky PWM | 1.12 mA | 10.08 mA | 33.55 | 37.42 |
+| Button | 1.13 mA | 2.36 mA | 33.92 | 38.39 |
+| Threads | 1.13 mA | 7.04 mA | 31.69 | 35.80 |
+| Peripheral UART | 1.14 mA | 31.83 mA | 35.42 | 40.26 |
+| Peripheral LBS | 1.92 mA | 11.31 mA | 41.96 | 80.59 |
+| CoreMark | 2.15 mA | 3.83 mA | 35.85 | 77.25 |
+
+Total charge is not comparable across rows because windows differ; each charge value matches average current times window length to within about 0.5%.
+
+The tight clustering at 1.12 to 1.14 mA across four different applications suggests a shared floor set by configuration (clocks, logging or idle behavior) and not by application logic. It should be isolated before attributing differences to language or runtime. CoreMark, which keeps the CPU busy, gives the active-CPU reference at 2.15 mA. Peripheral LBS averages 1.92 mA, above Peripheral UART.
+
+System OFF’s capture shows current near zero at the 100 mA chart scale, with brief activity at the start, one transient of about 86 mA mid-window, and a small blip about 30 s in. The cause of the spike was not identified. The 64.44 µA average includes those transients, so the true sleep floor is lower. Maximum current reflects short transients (LED, radio, peripherals) and is not used for ranking.
+
+## Discussion
+
+A minimal Zephyr application carries about 32 KB of flash and 6 KB of RAM of fixed overhead. Enabling Bluetooth multiplies flash by about 6 to 7 times and RAM by about 6 times, so the BLE comparison is where a language or runtime difference is most likely to show. Average current depends on configuration as much as on application type, so the EM Script builds must be matched carefully.
+
+The proposal defines success as a pre-defined margin of 10 percent. Against the C Blinky baseline, EM Script would need at most 29,113 B of flash, 5,551 B of RAM, or 306 µA average current. Against System Off, the current target is about 58 µA.
+
+## Limitations
+
+- Each application was measured once; no variance is reported.
+- The DK and tag have different memory regions, so absolute sizes are compared within a target.
+- Measurement windows differ, and the 1.1 mA floor has not been traced to a cause.
+- Memory figures are link-time; peak runtime heap and stack were not measured.
+- Only Blinky, System Off, Peripheral LBS and Peripheral UART have both memory and power results. The tag applications have memory results only, and Blinky PWM, Button, Threads and CoreMark have power only.
+- The C sensor application reads a BME688 environmental sensor, whereas the proposal described accelerometer and gyroscope data.
+- The 86 mA transient in the System Off capture is unexplained.
+
+## Conclusion
+
+We built and characterized eleven C applications on Zephyr covering peripheral control, sensing, Bluetooth and low-power sleep. The data show a fixed overhead near 32 KB of flash and 6 KB of RAM, a large and service-dependent Bluetooth cost, and a lowest measured average current of 64 µA in System OFF. These numbers and the PPK2 method are the reference for the EM Script comparison.
