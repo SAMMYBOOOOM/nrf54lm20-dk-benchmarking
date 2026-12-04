@@ -33,14 +33,15 @@ EM Script is considered to outperform C/C++ if it reduces memory and/or power by
 
 ## Repository Structure
 
-> Adjust this section to match the actual folders in the repo.
-
 ```
 nrf54lm20-dk-benchmarking/
 ├── c/                  # C/C++ / Zephyr applications
-│   ├── hello_world/
-│   ├── blinky/
-│   ├── ...
+│   ├── hello/
+|   |   ├── hello_world/
+|   |   ├── blinky/
+│   │   └── ...
+│   ├── functions/
+|   |   └── ...
 ├── emscript/           # EM Script implementations (in progress)
 ├── log/                # PPK2 captures (.ppk2) and build/memory logs
 └── README.md
