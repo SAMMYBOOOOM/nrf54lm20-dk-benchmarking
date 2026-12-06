@@ -1,0 +1,491 @@
+
+.emscript/.out/main.out:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+000004c8 <em__start>:
+ 4c8:	b082      	sub	sp, #8
+ 4ca:	4814      	ldr	r0, [pc, #80]	@ (51c <em__start+0x54>)
+ 4cc:	9001      	str	r0, [sp, #4]
+ 4ce:	bf00      	nop
+ 4d0:	bf00      	nop
+ 4d2:	bf00      	nop
+ 4d4:	2000      	movs	r0, #0
+ 4d6:	9901      	ldr	r1, [sp, #4]
+ 4d8:	4288      	cmp	r0, r1
+ 4da:	d205      	bcs.n	4e8 <em__start+0x20>
+ 4dc:	4914      	ldr	r1, [pc, #80]	@ (530 <em__start+0x68>)
+ 4de:	2200      	movs	r2, #0
+ 4e0:	f841 2020 	str.w	r2, [r1, r0, lsl #2]
+ 4e4:	3001      	adds	r0, #1
+ 4e6:	e7f6      	b.n	4d6 <em__start+0xe>
+ 4e8:	480d      	ldr	r0, [pc, #52]	@ (520 <em__start+0x58>)
+ 4ea:	9001      	str	r0, [sp, #4]
+ 4ec:	2000      	movs	r0, #0
+ 4ee:	9901      	ldr	r1, [sp, #4]
+ 4f0:	4288      	cmp	r0, r1
+ 4f2:	d207      	bcs.n	504 <em__start+0x3c>
+ 4f4:	490c      	ldr	r1, [pc, #48]	@ (528 <em__start+0x60>)
+ 4f6:	f851 1020 	ldr.w	r1, [r1, r0, lsl #2]
+ 4fa:	4a0c      	ldr	r2, [pc, #48]	@ (52c <em__start+0x64>)
+ 4fc:	f842 1020 	str.w	r1, [r2, r0, lsl #2]
+ 500:	3001      	adds	r0, #1
+ 502:	e7f4      	b.n	4ee <em__start+0x26>
+ 504:	4807      	ldr	r0, [pc, #28]	@ (524 <em__start+0x5c>)
+ 506:	6801      	ldr	r1, [r0, #0]
+ 508:	f441 0170 	orr.w	r1, r1, #15728640	@ 0xf00000
+ 50c:	6001      	str	r1, [r0, #0]
+ 50e:	f3bf 8f4f 	dsb	sy
+ 512:	f3bf 8f6f 	isb	sy
+ 516:	f000 f85f 	bl	5d8 <main>
+ 51a:	bf00      	nop
+ 51c:	00000007 	.word	0x00000007
+ 520:	00000000 	.word	0x00000000
+ 524:	e000ed88 	.word	0xe000ed88
+ 528:	00000970 	.word	0x00000970
+ 52c:	20000000 	.word	0x20000000
+ 530:	20000000 	.word	0x20000000
+
+00000534 <DEFAULT_isr$$>:
+ 534:	b082      	sub	sp, #8
+ 536:	2001      	movs	r0, #1
+ 538:	f88d 0007 	strb.w	r0, [sp, #7]
+ 53c:	f89d 0007 	ldrb.w	r0, [sp, #7]
+ 540:	2800      	cmp	r0, #0
+ 542:	d1fb      	bne.n	53c <DEFAULT_isr$$+0x8>
+ 544:	f3ef 8010 	mrs	r0, PRIMASK
+ 548:	b672      	cpsid	i
+ 54a:	f000 f95b 	bl	804 <em_utils_BoardController::blink(unsigned char, unsigned int)>
+ 54e:	e7fc      	b.n	54a <DEFAULT_isr$$+0x16>
+
+00000550 <TIMER20_isr$$>:
+ 550:	b510      	push	{r4, lr}
+ 552:	480d      	ldr	r0, [pc, #52]	@ (588 <TIMER20_isr$$+0x38>)
+ 554:	f44f 6180 	mov.w	r1, #1024	@ 0x400
+ 558:	f8c0 1100 	str.w	r1, [r0, #256]	@ 0x100
+ 55c:	4a0b      	ldr	r2, [pc, #44]	@ (58c <TIMER20_isr$$+0x3c>)
+ 55e:	f44f 3380 	mov.w	r3, #65536	@ 0x10000
+ 562:	f8c2 3304 	str.w	r3, [r2, #772]	@ 0x304
+ 566:	2300      	movs	r3, #0
+ 568:	f8c2 313c 	str.w	r3, [r2, #316]	@ 0x13c
+ 56c:	2401      	movs	r4, #1
+ 56e:	6014      	str	r4, [r2, #0]
+ 570:	4a07      	ldr	r2, [pc, #28]	@ (590 <TIMER20_isr$$+0x40>)
+ 572:	6053      	str	r3, [r2, #4]
+ 574:	6001      	str	r1, [r0, #0]
+ 576:	6911      	ldr	r1, [r2, #16]
+ 578:	f3bf 8f4f 	dsb	sy
+ 57c:	f3bf 8f6f 	isb	sy
+ 580:	68d0      	ldr	r0, [r2, #12]
+ 582:	4788      	blx	r1
+ 584:	bd10      	pop	{r4, pc}
+ 586:	bf00      	nop
+ 588:	e000e198 	.word	0xe000e198
+ 58c:	500ca004 	.word	0x500ca004
+ 590:	20000000 	.word	0x20000000
+
+00000594 <GRTC_0_isr$$>:
+ 594:	b538      	push	{r3, r4, r5, lr}
+ 596:	480d      	ldr	r0, [pc, #52]	@ (5cc <GRTC_0_isr$$+0x38>)
+ 598:	2104      	movs	r1, #4
+ 59a:	6001      	str	r1, [r0, #0]
+ 59c:	4c0c      	ldr	r4, [pc, #48]	@ (5d0 <GRTC_0_isr$$+0x3c>)
+ 59e:	6865      	ldr	r5, [r4, #4]
+ 5a0:	07e8      	lsls	r0, r5, #31
+ 5a2:	d007      	beq.n	5b4 <GRTC_0_isr$$+0x20>
+ 5a4:	2001      	movs	r0, #1
+ 5a6:	6020      	str	r0, [r4, #0]
+ 5a8:	490a      	ldr	r1, [pc, #40]	@ (5d4 <GRTC_0_isr$$+0x40>)
+ 5aa:	6948      	ldr	r0, [r1, #20]
+ 5ac:	2200      	movs	r2, #0
+ 5ae:	614a      	str	r2, [r1, #20]
+ 5b0:	b100      	cbz	r0, 5b4 <GRTC_0_isr$$+0x20>
+ 5b2:	4780      	blx	r0
+ 5b4:	07a8      	lsls	r0, r5, #30
+ 5b6:	d507      	bpl.n	5c8 <GRTC_0_isr$$+0x34>
+ 5b8:	2002      	movs	r0, #2
+ 5ba:	6020      	str	r0, [r4, #0]
+ 5bc:	4905      	ldr	r1, [pc, #20]	@ (5d4 <GRTC_0_isr$$+0x40>)
+ 5be:	6988      	ldr	r0, [r1, #24]
+ 5c0:	2200      	movs	r2, #0
+ 5c2:	618a      	str	r2, [r1, #24]
+ 5c4:	b100      	cbz	r0, 5c8 <GRTC_0_isr$$+0x34>
+ 5c6:	4780      	blx	r0
+ 5c8:	bd38      	pop	{r3, r4, r5, pc}
+ 5ca:	bf00      	nop
+ 5cc:	e000e29c 	.word	0xe000e29c
+ 5d0:	500e2308 	.word	0x500e2308
+ 5d4:	20000000 	.word	0x20000000
+
+000005d8 <main>:
+ 5d8:	e92d 43f0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, lr}
+ 5dc:	b08f      	sub	sp, #60	@ 0x3c
+ 5de:	487a      	ldr	r0, [pc, #488]	@ (7c8 <main+0x1f0>)
+ 5e0:	2101      	movs	r1, #1
+ 5e2:	f8c0 10e4 	str.w	r1, [r0, #228]	@ 0xe4
+ 5e6:	2122      	movs	r1, #34	@ 0x22
+ 5e8:	6001      	str	r1, [r0, #0]
+ 5ea:	2115      	movs	r1, #21
+ 5ec:	f8c0 11e8 	str.w	r1, [r0, #488]	@ 0x1e8
+ 5f0:	4c76      	ldr	r4, [pc, #472]	@ (7cc <main+0x1f4>)
+ 5f2:	f8d4 1084 	ldr.w	r1, [r4, #132]	@ 0x84
+ 5f6:	f441 6140 	orr.w	r1, r1, #3072	@ 0xc00
+ 5fa:	f8c4 1084 	str.w	r1, [r4, #132]	@ 0x84
+ 5fe:	2100      	movs	r1, #0
+ 600:	4a73      	ldr	r2, [pc, #460]	@ (7d0 <main+0x1f8>)
+ 602:	2940      	cmp	r1, #64	@ 0x40
+ 604:	d00a      	beq.n	61c <main+0x44>
+ 606:	f852 3031 	ldr.w	r3, [r2, r1, lsl #3]
+ 60a:	1c5d      	adds	r5, r3, #1
+ 60c:	2d02      	cmp	r5, #2
+ 60e:	d305      	bcc.n	61c <main+0x44>
+ 610:	eb02 05c1 	add.w	r5, r2, r1, lsl #3
+ 614:	686d      	ldr	r5, [r5, #4]
+ 616:	601d      	str	r5, [r3, #0]
+ 618:	3101      	adds	r1, #1
+ 61a:	e7f2      	b.n	602 <main+0x2a>
+ 61c:	496d      	ldr	r1, [pc, #436]	@ (7d4 <main+0x1fc>)
+ 61e:	f8d1 25f0 	ldr.w	r2, [r1, #1520]	@ 0x5f0
+ 622:	4d6d      	ldr	r5, [pc, #436]	@ (7d8 <main+0x200>)
+ 624:	60aa      	str	r2, [r5, #8]
+ 626:	f8d1 25f0 	ldr.w	r2, [r1, #1520]	@ 0x5f0
+ 62a:	07d2      	lsls	r2, r2, #31
+ 62c:	bf1c      	itt	ne
+ 62e:	f06f 0201 	mvnne.w	r2, #1
+ 632:	f8c1 25f0 	strne.w	r2, [r1, #1520]	@ 0x5f0
+ 636:	4a69      	ldr	r2, [pc, #420]	@ (7dc <main+0x204>)
+ 638:	2300      	movs	r3, #0
+ 63a:	6013      	str	r3, [r2, #0]
+ 63c:	f8c2 3088 	str.w	r3, [r2, #136]	@ 0x88
+ 640:	4a67      	ldr	r2, [pc, #412]	@ (7e0 <main+0x208>)
+ 642:	2301      	movs	r3, #1
+ 644:	6013      	str	r3, [r2, #0]
+ 646:	f8c1 3430 	str.w	r3, [r1, #1072]	@ 0x430
+ 64a:	600b      	str	r3, [r1, #0]
+ 64c:	f8d1 20f8 	ldr.w	r2, [r1, #248]	@ 0xf8
+ 650:	2a00      	cmp	r2, #0
+ 652:	d0fb      	beq.n	64c <main+0x74>
+ 654:	4963      	ldr	r1, [pc, #396]	@ (7e4 <main+0x20c>)
+ 656:	2201      	movs	r2, #1
+ 658:	5042      	str	r2, [r0, r1]
+ 65a:	68a8      	ldr	r0, [r5, #8]
+ 65c:	2603      	movs	r6, #3
+ 65e:	2801      	cmp	r0, #1
+ 660:	bf88      	it	hi
+ 662:	2602      	movhi	r6, #2
+ 664:	f000 f8e5 	bl	832 <em_lang_Debug::delay()>
+ 668:	f000 f8e3 	bl	832 <em_lang_Debug::delay()>
+ 66c:	1e70      	subs	r0, r6, #1
+ 66e:	0631      	lsls	r1, r6, #24
+ 670:	4606      	mov	r6, r0
+ 672:	d1f7      	bne.n	664 <main+0x8c>
+ 674:	485c      	ldr	r0, [pc, #368]	@ (7e8 <main+0x210>)
+ 676:	2101      	movs	r1, #1
+ 678:	f8c0 16b8 	str.w	r1, [r0, #1720]	@ 0x6b8
+ 67c:	2202      	movs	r2, #2
+ 67e:	f8c0 24b0 	str.w	r2, [r0, #1200]	@ 0x4b0
+ 682:	6001      	str	r1, [r0, #0]
+ 684:	4859      	ldr	r0, [pc, #356]	@ (7ec <main+0x214>)
+ 686:	2204      	movs	r2, #4
+ 688:	6002      	str	r2, [r0, #0]
+ 68a:	4859      	ldr	r0, [pc, #356]	@ (7f0 <main+0x218>)
+ 68c:	6020      	str	r0, [r4, #0]
+ 68e:	4859      	ldr	r0, [pc, #356]	@ (7f4 <main+0x21c>)
+ 690:	4a59      	ldr	r2, [pc, #356]	@ (7f8 <main+0x220>)
+ 692:	23ff      	movs	r3, #255	@ 0xff
+ 694:	5013      	str	r3, [r2, r0]
+ 696:	f5a2 700f 	sub.w	r0, r2, #572	@ 0x23c
+ 69a:	f04f 73eb 	mov.w	r3, #30801920	@ 0x1d60000
+ 69e:	6243      	str	r3, [r0, #36]	@ 0x24
+ 6a0:	2308      	movs	r3, #8
+ 6a2:	6003      	str	r3, [r0, #0]
+ 6a4:	6015      	str	r5, [r2, #0]
+ 6a6:	6051      	str	r1, [r2, #4]
+ 6a8:	4a54      	ldr	r2, [pc, #336]	@ (7fc <main+0x224>)
+ 6aa:	5081      	str	r1, [r0, r2]
+ 6ac:	68a8      	ldr	r0, [r5, #8]
+ 6ae:	2801      	cmp	r0, #1
+ 6b0:	d812      	bhi.n	6d8 <main+0x100>
+ 6b2:	f000 f8a7 	bl	804 <em_utils_BoardController::blink(unsigned char, unsigned int)>
+ 6b6:	f000 f8bf 	bl	838 <nordic_mcu_nrf54lm20_ConsoleUart3::flush()>
+ 6ba:	2000      	movs	r0, #0
+ 6bc:	f000 f8c6 	bl	84c <nordic_mcu_nrf54lm20_ConsoleUart3::put(unsigned char)>
+ 6c0:	2000      	movs	r0, #0
+ 6c2:	f000 f8c3 	bl	84c <nordic_mcu_nrf54lm20_ConsoleUart3::put(unsigned char)>
+ 6c6:	240e      	movs	r4, #14
+ 6c8:	3c01      	subs	r4, #1
+ 6ca:	d003      	beq.n	6d4 <main+0xfc>
+ 6cc:	2003      	movs	r0, #3
+ 6ce:	f000 f8bd 	bl	84c <nordic_mcu_nrf54lm20_ConsoleUart3::put(unsigned char)>
+ 6d2:	e7f9      	b.n	6c8 <main+0xf0>
+ 6d4:	f000 f8b0 	bl	838 <nordic_mcu_nrf54lm20_ConsoleUart3::flush()>
+ 6d8:	2700      	movs	r7, #0
+ 6da:	f8ad 7020 	strh.w	r7, [sp, #32]
+ 6de:	e9cd 7706 	strd	r7, r7, [sp, #24]
+ 6e2:	f10d 0924 	add.w	r9, sp, #36	@ 0x24
+ 6e6:	4648      	mov	r0, r9
+ 6e8:	2118      	movs	r1, #24
+ 6ea:	f000 f8fd 	bl	8e8 <__aeabi_memclr>
+ 6ee:	463c      	mov	r4, r7
+ 6f0:	2c0b      	cmp	r4, #11
+ 6f2:	dc58      	bgt.n	7a6 <main+0x1ce>
+ 6f4:	b2a0      	uxth	r0, r4
+ 6f6:	4942      	ldr	r1, [pc, #264]	@ (800 <main+0x228>)
+ 6f8:	5c08      	ldrb	r0, [r1, r0]
+ 6fa:	1c62      	adds	r2, r4, #1
+ 6fc:	2825      	cmp	r0, #37	@ 0x25
+ 6fe:	d109      	bne.n	714 <main+0x13c>
+ 700:	b290      	uxth	r0, r2
+ 702:	5c08      	ldrb	r0, [r1, r0]
+ 704:	1ca7      	adds	r7, r4, #2
+ 706:	2830      	cmp	r0, #48	@ 0x30
+ 708:	d106      	bne.n	718 <main+0x140>
+ 70a:	b2b8      	uxth	r0, r7
+ 70c:	5c08      	ldrb	r0, [r1, r0]
+ 70e:	1ce7      	adds	r7, r4, #3
+ 710:	2530      	movs	r5, #48	@ 0x30
+ 712:	e002      	b.n	71a <main+0x142>
+ 714:	4614      	mov	r4, r2
+ 716:	e018      	b.n	74a <main+0x172>
+ 718:	2520      	movs	r5, #32
+ 71a:	2400      	movs	r4, #0
+ 71c:	f1a0 0230 	sub.w	r2, r0, #48	@ 0x30
+ 720:	b2d3      	uxtb	r3, r2
+ 722:	2b09      	cmp	r3, #9
+ 724:	d808      	bhi.n	738 <main+0x160>
+ 726:	eb04 0084 	add.w	r0, r4, r4, lsl #2
+ 72a:	0040      	lsls	r0, r0, #1
+ 72c:	fa50 f482 	uxtab	r4, r0, r2
+ 730:	b2b8      	uxth	r0, r7
+ 732:	5c08      	ldrb	r0, [r1, r0]
+ 734:	3701      	adds	r7, #1
+ 736:	e7f1      	b.n	71c <main+0x144>
+ 738:	2863      	cmp	r0, #99	@ 0x63
+ 73a:	d009      	beq.n	750 <main+0x178>
+ 73c:	2878      	cmp	r0, #120	@ 0x78
+ 73e:	d00c      	beq.n	75a <main+0x182>
+ 740:	2873      	cmp	r0, #115	@ 0x73
+ 742:	d00e      	beq.n	762 <main+0x18a>
+ 744:	2864      	cmp	r0, #100	@ 0x64
+ 746:	d014      	beq.n	772 <main+0x19a>
+ 748:	463c      	mov	r4, r7
+ 74a:	f000 f88d 	bl	868 <em_lang_Console::putch(unsigned char)>
+ 74e:	e7cf      	b.n	6f0 <main+0x118>
+ 750:	f899 0000 	ldrb.w	r0, [r9]
+ 754:	f000 f888 	bl	868 <em_lang_Console::putch(unsigned char)>
+ 758:	e022      	b.n	7a0 <main+0x1c8>
+ 75a:	f8d9 3000 	ldr.w	r3, [r9]
+ 75e:	2110      	movs	r1, #16
+ 760:	e011      	b.n	786 <main+0x1ae>
+ 762:	f8d9 4000 	ldr.w	r4, [r9]
+ 766:	f814 0b01 	ldrb.w	r0, [r4], #1
+ 76a:	b1c8      	cbz	r0, 7a0 <main+0x1c8>
+ 76c:	f000 f87c 	bl	868 <em_lang_Console::putch(unsigned char)>
+ 770:	e7f9      	b.n	766 <main+0x18e>
+ 772:	f8d9 6000 	ldr.w	r6, [r9]
+ 776:	2e00      	cmp	r6, #0
+ 778:	da03      	bge.n	782 <main+0x1aa>
+ 77a:	202d      	movs	r0, #45	@ 0x2d
+ 77c:	f000 f866 	bl	84c <nordic_mcu_nrf54lm20_ConsoleUart3::put(unsigned char)>
+ 780:	4276      	negs	r6, r6
+ 782:	210a      	movs	r1, #10
+ 784:	4633      	mov	r3, r6
+ 786:	b260      	sxtb	r0, r4
+ 788:	e9cd 1000 	strd	r1, r0, [sp]
+ 78c:	9502      	str	r5, [sp, #8]
+ 78e:	a804      	add	r0, sp, #16
+ 790:	a906      	add	r1, sp, #24
+ 792:	220a      	movs	r2, #10
+ 794:	f000 f874 	bl	880 <em_lang_Console::formatNum(em::frame_t<unsigned char>, unsigned int, unsigned char, signed char, unsigned char)>
+ 798:	e9dd 0104 	ldrd	r0, r1, [sp, #16]
+ 79c:	f000 f898 	bl	8d0 <em_lang_Console::putbuf(em::frame_t<unsigned char>)>
+ 7a0:	f109 0904 	add.w	r9, r9, #4
+ 7a4:	e7a3      	b.n	6ee <main+0x116>
+ 7a6:	f3ef 8010 	mrs	r0, PRIMASK
+ 7aa:	b672      	cpsid	i
+ 7ac:	2004      	movs	r0, #4
+ 7ae:	f000 f84d 	bl	84c <nordic_mcu_nrf54lm20_ConsoleUart3::put(unsigned char)>
+ 7b2:	f000 f841 	bl	838 <nordic_mcu_nrf54lm20_ConsoleUart3::flush()>
+ 7b6:	f64c 20fe 	movw	r0, #51966	@ 0xcafe
+ 7ba:	9009      	str	r0, [sp, #36]	@ 0x24
+ 7bc:	9809      	ldr	r0, [sp, #36]	@ 0x24
+ 7be:	2800      	cmp	r0, #0
+ 7c0:	d1fc      	bne.n	7bc <main+0x1e4>
+ 7c2:	b00f      	add	sp, #60	@ 0x3c
+ 7c4:	e8bd 83f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, pc}
+ 7c8:	5012071c 	.word	0x5012071c
+ 7cc:	e000ed08 	.word	0xe000ed08
+ 7d0:	00ffc400 	.word	0x00ffc400
+ 7d4:	5010e010 	.word	0x5010e010
+ 7d8:	20000000 	.word	0x20000000
+ 7dc:	5004e518 	.word	0x5004e518
+ 7e0:	e0082404 	.word	0xe0082404
+ 7e4:	fffffee4 	.word	0xfffffee4
+ 7e8:	500e2060 	.word	0x500e2060
+ 7ec:	e000e11c 	.word	0xe000e11c
+ 7f0:	00000000 	.word	0x00000000
+ 7f4:	fffffec8 	.word	0xfffffec8
+ 7f8:	5010473c 	.word	0x5010473c
+ 7fc:	fffffc68 	.word	0xfffffc68
+ 800:	00000950 	.word	0x00000950
+
+00000804 <em_utils_BoardController::blink(unsigned char, unsigned int)>:
+ 804:	b510      	push	{r4, lr}
+ 806:	2405      	movs	r4, #5
+ 808:	3c01      	subs	r4, #1
+ 80a:	bf08      	it	eq
+ 80c:	bd10      	popeq	{r4, pc}
+ 80e:	2000      	movs	r0, #0
+ 810:	6800      	ldr	r0, [r0, #0]
+ 812:	f24c 3050 	movw	r0, #50000	@ 0xc350
+ 816:	f000 f801 	bl	81c <em_utils_BusyWait::wait(unsigned int)>
+ 81a:	e7f5      	b.n	808 <em_utils_BoardController::blink(unsigned char, unsigned int)+0x4>
+
+0000081c <em_utils_BusyWait::wait(unsigned int)>:
+ 81c:	b081      	sub	sp, #4
+ 81e:	f06f 0119 	mvn.w	r1, #25
+ 822:	4348      	muls	r0, r1
+ 824:	b118      	cbz	r0, 82e <em_utils_BusyWait::wait(unsigned int)+0x12>
+ 826:	2100      	movs	r1, #0
+ 828:	9100      	str	r1, [sp, #0]
+ 82a:	3001      	adds	r0, #1
+ 82c:	e7fa      	b.n	824 <em_utils_BusyWait::wait(unsigned int)+0x8>
+ 82e:	b001      	add	sp, #4
+ 830:	4770      	bx	lr
+
+00000832 <em_lang_Debug::delay()>:
+ 832:	2001      	movs	r0, #1
+ 834:	f7ff bff2 	b.w	81c <em_utils_BusyWait::wait(unsigned int)>
+
+00000838 <nordic_mcu_nrf54lm20_ConsoleUart3::flush()>:
+ 838:	4803      	ldr	r0, [pc, #12]	@ (848 <nordic_mcu_nrf54lm20_ConsoleUart3::flush()+0x10>)
+ 83a:	6801      	ldr	r1, [r0, #0]
+ 83c:	2900      	cmp	r1, #0
+ 83e:	d0fc      	beq.n	83a <nordic_mcu_nrf54lm20_ConsoleUart3::flush()+0x2>
+ 840:	2101      	movs	r1, #1
+ 842:	6001      	str	r1, [r0, #0]
+ 844:	4770      	bx	lr
+ 846:	bf00      	nop
+ 848:	50104168 	.word	0x50104168
+
+0000084c <nordic_mcu_nrf54lm20_ConsoleUart3::put(unsigned char)>:
+ 84c:	4904      	ldr	r1, [pc, #16]	@ (860 <nordic_mcu_nrf54lm20_ConsoleUart3::put(unsigned char)+0x14>)
+ 84e:	7008      	strb	r0, [r1, #0]
+ 850:	4804      	ldr	r0, [pc, #16]	@ (864 <nordic_mcu_nrf54lm20_ConsoleUart3::put(unsigned char)+0x18>)
+ 852:	2100      	movs	r1, #0
+ 854:	f8c0 1118 	str.w	r1, [r0, #280]	@ 0x118
+ 858:	2101      	movs	r1, #1
+ 85a:	6001      	str	r1, [r0, #0]
+ 85c:	f7ff bfec 	b.w	838 <nordic_mcu_nrf54lm20_ConsoleUart3::flush()>
+ 860:	20000000 	.word	0x20000000
+ 864:	50104050 	.word	0x50104050
+
+00000868 <em_lang_Console::putch(unsigned char)>:
+ 868:	b510      	push	{r4, lr}
+ 86a:	4604      	mov	r4, r0
+ 86c:	280a      	cmp	r0, #10
+ 86e:	d102      	bne.n	876 <em_lang_Console::putch(unsigned char)+0xe>
+ 870:	200d      	movs	r0, #13
+ 872:	f7ff ffeb 	bl	84c <nordic_mcu_nrf54lm20_ConsoleUart3::put(unsigned char)>
+ 876:	4620      	mov	r0, r4
+ 878:	f7ff ffe8 	bl	84c <nordic_mcu_nrf54lm20_ConsoleUart3::put(unsigned char)>
+ 87c:	bd10      	pop	{r4, pc}
+	...
+
+00000880 <em_lang_Console::formatNum(em::frame_t<unsigned char>, unsigned int, unsigned char, signed char, unsigned char)>:
+ 880:	b5f0      	push	{r4, r5, r6, r7, lr}
+ 882:	f8dd c01c 	ldr.w	ip, [sp, #28]
+ 886:	e9dd e605 	ldrd	lr, r6, [sp, #20]
+ 88a:	4614      	mov	r4, r2
+ 88c:	3c01      	subs	r4, #1
+ 88e:	3e01      	subs	r6, #1
+ 890:	4573      	cmp	r3, lr
+ 892:	fbb3 f5fe 	udiv	r5, r3, lr
+ 896:	fb05 331e 	mls	r3, r5, lr, r3
+ 89a:	4f0c      	ldr	r7, [pc, #48]	@ (8cc <em_lang_Console::formatNum(em::frame_t<unsigned char>, unsigned int, unsigned char, signed char, unsigned char)+0x4c>)
+ 89c:	5cfb      	ldrb	r3, [r7, r3]
+ 89e:	b2a7      	uxth	r7, r4
+ 8a0:	55cb      	strb	r3, [r1, r7]
+ 8a2:	462b      	mov	r3, r5
+ 8a4:	d2f2      	bcs.n	88c <em_lang_Console::formatNum(em::frame_t<unsigned char>, unsigned int, unsigned char, signed char, unsigned char)+0xc>
+ 8a6:	e004      	b.n	8b2 <em_lang_Console::formatNum(em::frame_t<unsigned char>, unsigned int, unsigned char, signed char, unsigned char)+0x32>
+ 8a8:	3c01      	subs	r4, #1
+ 8aa:	b2a3      	uxth	r3, r4
+ 8ac:	f801 c003 	strb.w	ip, [r1, r3]
+ 8b0:	3e01      	subs	r6, #1
+ 8b2:	b273      	sxtb	r3, r6
+ 8b4:	2b01      	cmp	r3, #1
+ 8b6:	daf7      	bge.n	8a8 <em_lang_Console::formatNum(em::frame_t<unsigned char>, unsigned int, unsigned char, signed char, unsigned char)+0x28>
+ 8b8:	0423      	lsls	r3, r4, #16
+ 8ba:	bf48      	it	mi
+ 8bc:	4414      	addmi	r4, r2
+ 8be:	1b12      	subs	r2, r2, r4
+ 8c0:	8082      	strh	r2, [r0, #4]
+ 8c2:	fa11 f184 	uxtah	r1, r1, r4
+ 8c6:	6001      	str	r1, [r0, #0]
+ 8c8:	bdf0      	pop	{r4, r5, r6, r7, pc}
+ 8ca:	bf00      	nop
+ 8cc:	0000095d 	.word	0x0000095d
+
+000008d0 <em_lang_Console::putbuf(em::frame_t<unsigned char>)>:
+ 8d0:	b538      	push	{r3, r4, r5, lr}
+ 8d2:	4604      	mov	r4, r0
+ 8d4:	b28d      	uxth	r5, r1
+ 8d6:	3d01      	subs	r5, #1
+ 8d8:	bf38      	it	cc
+ 8da:	bd38      	popcc	{r3, r4, r5, pc}
+ 8dc:	f814 0b01 	ldrb.w	r0, [r4], #1
+ 8e0:	f7ff ffb4 	bl	84c <nordic_mcu_nrf54lm20_ConsoleUart3::put(unsigned char)>
+ 8e4:	e7f7      	b.n	8d6 <em_lang_Console::putbuf(em::frame_t<unsigned char>)+0x6>
+	...
+
+000008e8 <__aeabi_memclr>:
+ 8e8:	2200      	movs	r2, #0
+
+000008ea <__aeabi_memset>:
+ 8ea:	000b      	movs	r3, r1
+ 8ec:	0011      	movs	r1, r2
+ 8ee:	001a      	movs	r2, r3
+
+000008f0 <memset>:
+ 8f0:	4684      	mov	ip, r0
+ 8f2:	b35a      	cbz	r2, 94c <memset+0x5c>
+ 8f4:	0783      	lsls	r3, r0, #30
+ 8f6:	d004      	beq.n	902 <memset+0x12>
+ 8f8:	f800 1b01 	strb.w	r1, [r0], #1
+ 8fc:	1e52      	subs	r2, r2, #1
+ 8fe:	d1f9      	bne.n	8f4 <memset+0x4>
+ 900:	e024      	b.n	94c <memset+0x5c>
+ 902:	b2c9      	uxtb	r1, r1
+ 904:	ea41 2101 	orr.w	r1, r1, r1, lsl #8
+ 908:	ea41 4101 	orr.w	r1, r1, r1, lsl #16
+ 90c:	2a20      	cmp	r2, #32
+ 90e:	d311      	bcc.n	934 <memset+0x44>
+ 910:	3a20      	subs	r2, #32
+ 912:	e92d 03f0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9}
+ 916:	460b      	mov	r3, r1
+ 918:	460c      	mov	r4, r1
+ 91a:	460d      	mov	r5, r1
+ 91c:	460e      	mov	r6, r1
+ 91e:	460f      	mov	r7, r1
+ 920:	4688      	mov	r8, r1
+ 922:	4689      	mov	r9, r1
+ 924:	e8a0 03fa 	stmia.w	r0!, {r1, r3, r4, r5, r6, r7, r8, r9}
+ 928:	3a20      	subs	r2, #32
+ 92a:	d2fb      	bcs.n	924 <memset+0x34>
+ 92c:	e8bd 03f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9}
+ 930:	3220      	adds	r2, #32
+ 932:	d00b      	beq.n	94c <memset+0x5c>
+ 934:	2a04      	cmp	r2, #4
+ 936:	d305      	bcc.n	944 <memset+0x54>
+ 938:	f840 1b04 	str.w	r1, [r0], #4
+ 93c:	1f12      	subs	r2, r2, #4
+ 93e:	d005      	beq.n	94c <memset+0x5c>
+ 940:	2a04      	cmp	r2, #4
+ 942:	d2f9      	bcs.n	938 <memset+0x48>
+ 944:	f800 1b01 	strb.w	r1, [r0], #1
+ 948:	1e52      	subs	r2, r2, #1
+ 94a:	d1fb      	bne.n	944 <memset+0x54>
+ 94c:	4660      	mov	r0, ip
+ 94e:	4770      	bx	lr
