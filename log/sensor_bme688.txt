@@ -1,0 +1,49 @@
+Temperature: 24.03 °C
+Humidity: 45.98 %
+Pressure: 1019.62 hPa
+Gas resistance: 12946860 ohm
+
+Temperature: 24.61 °C
+Humidity: 46.09 %
+Pressure: 1019.48 hPa
+Gas resistance: 12946860 ohm
+
+Temperature: 24.00 °C
+Humidity: 45.87 %
+Pressure: 1019.60 hPa
+Gas resistance: 12946860 ohm
+
+Temperature: 24.00 °C
+Humidity: 45.82 %
+Pressure: 1019.60 hPa
+Gas resistance: 12946860 ohm
+
+Temperature: 23.99 °C
+Humidity: 45.80 %
+Pressure: 1019.60 hPa
+Gas resistance: 12946860 ohm
+
+Temperature: 24.00 °C
+Humidity: 45.81 %
+Pressure: 1019.62 hPa
+Gas resistance: 12946860 ohm
+
+Temperature: 25.26 °C
+Humidity: 50.32 %
+Pressure: 1019.68 hPa
+Gas resistance: 12946860 ohm
+
+Temperature: 27.10 °C
+Humidity: 62.76 %
+Pressure: 1019.72 hPa
+Gas resistance: 12946860 ohm
+
+Temperature: 28.22 °C
+Humidity: 67.14 %
+Pressure: 1019.78 hPa
+Gas resistance: 12946860 ohm
+
+Temperature: 29.22 °C
+Humidity: 69.23 %
+Pressure: 1019.82 hPa
+Gas resistance: 12946860 ohm

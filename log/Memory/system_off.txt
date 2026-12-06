@@ -1,0 +1,4 @@
+Memory region         Used Size  Region Size  %age Used
+           FLASH:       33872 B      2036 KB      1.62%
+             RAM:        6248 B       511 KB      1.19%
+        IDT_LIST:           0 B        32 KB      0.00%
