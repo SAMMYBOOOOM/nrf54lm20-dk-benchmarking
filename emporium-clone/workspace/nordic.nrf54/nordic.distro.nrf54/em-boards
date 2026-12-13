@@ -9,3 +9,10 @@ NRF54L15_DK :
         sysDbgC:    0x002   ## P0.2
         sysDbgD:    0x004   ## P0.4
         sysLed:     0x10E   ## P1.14
+
+NRF54L15_TAG :
+    activeLowLeds: true
+    pins:
+        appBut: 0x000
+        appLed: 0x208
+        sysLed: 0x209
