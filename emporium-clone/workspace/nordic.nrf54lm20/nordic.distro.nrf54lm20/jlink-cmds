@@ -3,4 +3,7 @@ SelectInterface SWD
 Speed 1000
 Connect
 Halt
+LoadFile .out/main.out.hex
+Reset
+Go
 Exit

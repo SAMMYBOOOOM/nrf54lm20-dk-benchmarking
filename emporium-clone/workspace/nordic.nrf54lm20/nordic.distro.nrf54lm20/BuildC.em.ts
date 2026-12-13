@@ -1,12 +1,14 @@
+
 import '@$$emscript'
 export const $U = $declare('COMPOSITE')
 
 import * as ArmStartupC from '@em.arch.arm/StartupC.em'
 import * as BoardC from '@nordic.distro.nrf54lm20/BoardC.em'
-import * as IsrDefault from '@em.arch.arm/IsrEmpty.em'
-import * as IntrC from '@nordic.distro.nrf54lm20/IntrC.em'
-import * as IntrVec from '@em.arch.arm/IntrVec.em'
+import * as IsrDebug from '@em.arch.arm/IsrDebug.em'
+import * as IsrEmpty from '@em.arch.arm/IsrEmpty.em'
 import * as LinkerC from '@em.build.segger/LinkerC.em'
+import * as IntrVec from '@em.arch.arm/IntrVec.em'
+import * as IntrC from '@nordic.distro.nrf54lm20/IntrC.em'
 import * as REGS from '@nordic.distro.nrf54lm20/REGS.em'
 import * as StartupC from '@nordic.distro.nrf54lm20/StartupC.em'
 import * as TargC from '@em.lang/TargC.em'
@@ -20,44 +22,70 @@ export function em$configure() {
     $using(REGS)
     $using(StartupC)
     $using(TargC)
-    IntrVec.IsrDefault.$$dlg = IsrDefault
-    for (let name of IntrC.NAMES) IntrVec.em$meta.addIntr(name)
+
+    IntrVec.IsrDefault.$$dlg = $isbare() ? IsrEmpty : IsrDebug
+
+    for (let name of IntrC.NAMES) {
+        IntrVec.em$meta.addIntr(name)
+    }
 }
 
 export function em$generate() {
+
+    // nRF54LM20B standalone memory configuration
     LinkerC.genScript({
-        dmem_flash: { orig: 0x20000000, len: 0x0007FC00 },
-        imem_flash: { orig: 0x00000000, len: 0x001FD000 },
-        dmem_sram: { orig: 0x20000000, len: 0x0007FC00 },
-        imem_sram: { orig: 0x00000000, len: 0x00000000 },
-        lmem_sram: { orig: 0x00000000, len: 0x001FD000 },
+        dmem_flash: {
+            orig: 0x20000000,
+            len: 0x0007FC00
+        },
+        imem_flash: {
+            orig: 0x00000000,
+            len: 0x001FD000
+        },
+        dmem_sram: {
+            orig: 0x20000000,
+            len: 0x0007FC00
+        },
+        imem_sram: {
+            orig: 0x00000000,
+            len: 0x00000000
+        },
+        lmem_sram: {
+            orig: 0x00000000,
+            len: 0x001FD000
+        },
         cmem_sram: LinkerC.MEM_NULL,
     })
-    let opt = $property('em.build.Optimize', 'Oz')
-    let tools = $property('em.build.ToolsHome', '')
-    let fpu = $property('em.build.FPU', '')
-    let fpuabi = fpu ? 'hard' : 'soft'
-    let fpudef = fpu ? '1' : '0'
-    let libarch = fpu ? 'v8mml_fpv5_sp_d16_hard' : 'v8mml'
-    let libflav = opt == 'Oz' && !fpu ? 'small' : 'balanced'
+
+    // SEGGER ARM compiler configuration
+    const opt = $property('em.build.Optimize', 'Oz')
+    const tools = $property('em.build.ToolsHome', '')
+    const fpu = $property('em.build.FPU', '') === 'true'
+
+    const fpuabi = fpu ? 'hard' : 'soft'
+    const fpudef = fpu ? '1' : '0'
+
+    const libarch = fpu
+        ? 'v8mml_fpv5_sp_d16_hard'
+        : 'v6m'
+
+    const libflav = opt === 'Oz' && !fpu
+        ? 'small'
+        : 'balanced'
+
     let out = $outfile('build.sh', 0o755)
+
     out.addFrag(`
         |-> #!/bin/sh
-        |-> 
         |-> set -e
-        |-> 
-        |-> TOOLS=${tools}/segger-arm
-        |-> CC=$TOOLS/bin/segger-cc
-        |-> LD=$TOOLS/gcc/arm-none-eabi/bin/ld
-        |-> OBJCOPY=$TOOLS/gcc/arm-none-eabi/bin/objcopy
-        |-> OBJDUMP=$TOOLS/gcc/arm-none-eabi/bin/objdump
-        |-> 
+        |-> TOOLS="${tools}/segger-arm"
+        |-> CC="$TOOLS/bin/segger-cc"
+        |-> LD="$TOOLS/gcc/arm-none-eabi/bin/ld"
+        |-> OBJCOPY="$TOOLS/gcc/arm-none-eabi/bin/objcopy"
+        |-> OBJDUMP="$TOOLS/gcc/arm-none-eabi/bin/objdump"
         |-> OUT=.out
-        |-> 
-        |-> rm -rf $OUT
-        |-> mkdir $OUT
-        |-> 
-        |-> 
+        |-> rm -rf "$OUT"
+        |-> mkdir "$OUT"
         |-> CFLAGS="\\
         |->     -D__EM_ARCH_arm__ \\
         |->     -D__EM_BOOT__=0 \\
@@ -70,7 +98,7 @@ export function em$generate() {
         |->     -D__FPU_PRESENT=${fpudef} \\
         |->     -D__FPU_USED=${fpudef} \\
         |->     --std=c++14 \\
-        |->     -triple thumbv8m.main-none-eabi \\
+        |->     -triple thumbv6m-none-eabi \\
         |->     -target-cpu cortex-m33 \\
         |->     -ffunction-sections \\
         |->     -fdata-sections \\
@@ -83,49 +111,56 @@ export function em$generate() {
         |->     -Wno-c99-designator \\
         |->     -Wno-c++20-designator \\
         |->     -Wpointer-to-int-cast \\
-        |->     -target-feature +strict-align -mfloat-abi ${fpuabi} -target-abi aapcs -fno-signed-char -fnative-half-type -fnative-half-arguments-and-returns \\
+        |->     -target-feature +strict-align \\
+        |->     -mfloat-abi ${fpuabi} \\
+        |->     -target-abi aapcs \\
+        |->     -fno-signed-char \\
+        |->     -fnative-half-type \\
+        |->     -fnative-half-arguments-and-returns \\
         |-> "
-        |-> 
-        |-> CINCS="\\
-        |->     -I . \\
-        |->     -I $TOOLS/include \\
-        |->     -I ../em.core/em.arch.arm/inc \\
-        |->     -I ../nordic.nrf54lm20/nordic.distro.nrf54lm20/inc \\
-        |-> "
-        |-> 
-        |-> COPTS="\\
-        |->     -${opt} \\
-        |-> "
-        |-> 
         |-> LFLAGS="\\
         |->     -eem__start \\
         |->     -N \\
         |->     --gc-sections \\
         |-> "
-        |-> 
-        |-> LIBS="
-        |->     $TOOLS/lib/libc_${libarch}_t_le_eabi_${libflav}.a \\
-        |->     $TOOLS/lib/strops_${libarch}_t_le_eabi_${libflav}.a \\
-        |-> "
-        |-> 
-        |-> $CC -c $CFLAGS $CINCS $COPTS -x c++ main.cpp -o $OUT/main.obj
-        |-> $LD $LFLAGS -Map=$OUT/main.map -T linkcmd.ld -o $OUT/main.out $OUT/main.obj $LIBS
-        |-> $OBJCOPY -O ihex $OUT/main.out $OUT/main.out.hex
-        |-> $OBJDUMP -h -d --demangle $OUT/main.out >$OUT/main.out.dis
-        |-> $OBJDUMP -t --demangle $OUT/main.out | tail -n +5 | sed -e 's/[FO] /  /' | sed -e 's/df /   /' >$OUT/main.out.sym
-        |-> sort -k1 $OUT/main.out.sym > $OUT/main.out.syma
-        |-> sort -k5 $OUT/main.out.sym > $OUT/main.out.symn
-        |-> $OBJDUMP -h $OUT/main.out
-
+        |-> LIBC="$TOOLS/lib/libc_${libarch}_t_le_eabi_${libflav}.a"
+        |-> STROPS="$TOOLS/lib/strops_${libarch}_t_le_eabi_${libflav}.a"
+        |-> "$CC" -c $CFLAGS \\
+        |->     -I . \\
+        |->     -I "$TOOLS/include" \\
+        |->     -I "../em.core/em.arch.arm/inc" \\
+        |->     -I "../nordic.nrf54lm20/nordic.distro.nrf54lm20/inc" \\
+        |->     -${opt} -x c++ main.cpp -o "$OUT/main.obj"
+        |-> "$LD" $LFLAGS \\
+        |->     -Map="$OUT/main.map" \\
+        |->     -T linkcmd.ld \\
+        |->     -o "$OUT/main.out" \\
+        |->     "$OUT/main.obj" "$LIBC" "$STROPS"
+        |-> "$OBJCOPY" -O ihex "$OUT/main.out" "$OUT/main.out.hex"
+        |-> "$OBJDUMP" -h -d --demangle "$OUT/main.out" > "$OUT/main.out.dis"
+        |-> "$OBJDUMP" -t --demangle "$OUT/main.out" | tail -n +5 | sed -e 's/[FO] /  /' | sed -e 's/df /   /' > "$OUT/main.out.sym"
+        |-> sort -k1 "$OUT/main.out.sym" > "$OUT/main.out.syma"
+        |-> sort -k5 "$OUT/main.out.sym" > "$OUT/main.out.symn"
+        |-> "$OBJDUMP" -h "$OUT/main.out"
     `)
+
     out.close()
-    //
-    const ext = (process.platform === 'win32') ? '.exe' : 'Exe'
-    out = $outfile('load.sh', 0o755)
+
+    // J-Link programming configuration
+    const ext = process.platform === 'win32'
+        ? '.exe'
+        : 'Exe'
+
     const exec = $property(
         'em.build.JLinkPath',
         `${tools}/segger-jlink/JLink${ext}`
     )
-    out.addText(`"${exec}" -CommandFile ../nordic.nrf54lm20/nordic.distro.nrf54lm20/jlink-cmds`)
+
+    out = $outfile('load.sh', 0o755)
+
+    out.addText(
+        `"${exec}" -CommandFile ../nordic.nrf54lm20/nordic.distro.nrf54lm20/jlink-cmds`
+    )
+
     out.close()
 }
