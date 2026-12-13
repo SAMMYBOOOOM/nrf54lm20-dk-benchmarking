@@ -1,4 +1,0 @@
-[manifest]
-path = ncs-example-application
-file = west.yml
-
