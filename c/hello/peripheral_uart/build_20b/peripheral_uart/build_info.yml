@@ -1,0 +1,54 @@
+cmake:
+  application:
+    configuration-dir: 'D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/peripheral_uart'
+    source-dir: 'D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/peripheral_uart'
+  board:
+    name: 'nrf54lm20dk'
+    path:
+     - 'D:/Tools/ncs/v3.4.1/zephyr/boards/nordic/nrf54lm20dk'
+    qualifiers: 'nrf54lm20b/cpuapp'
+    revision: ''
+  devicetree:
+    bindings-dirs:
+     - 'D:/Tools/ncs/v3.4.1/nrf/dts/bindings'
+     - 'D:/Tools/ncs/v3.4.1/zephyr/dts/bindings'
+    files:
+     - 'D:/Tools/ncs/v3.4.1/zephyr/boards/nordic/nrf54lm20dk/nrf54lm20dk_nrf54lm20b_cpuapp.dts'
+    include-dirs:
+     - 'D:/Tools/ncs/v3.4.1/nrf/include'
+     - 'D:/Tools/ncs/v3.4.1/nrf/dts/common'
+     - 'D:/Tools/ncs/v3.4.1/nrf/dts/riscv'
+     - 'D:/Tools/ncs/v3.4.1/nrf/dts/arm'
+     - 'D:/Tools/ncs/v3.4.1/nrf/dts'
+     - 'D:/Tools/ncs/v3.4.1/zephyr/include'
+     - 'D:/Tools/ncs/v3.4.1/zephyr/include/zephyr'
+     - 'D:/Tools/ncs/v3.4.1/zephyr/dts/common'
+     - 'D:/Tools/ncs/v3.4.1/zephyr/dts/vendor'
+     - 'D:/Tools/ncs/v3.4.1/zephyr/dts/rx'
+     - 'D:/Tools/ncs/v3.4.1/zephyr/dts/x86'
+     - 'D:/Tools/ncs/v3.4.1/zephyr/dts/xtensa'
+     - 'D:/Tools/ncs/v3.4.1/zephyr/dts/sparc'
+     - 'D:/Tools/ncs/v3.4.1/zephyr/dts/riscv'
+     - 'D:/Tools/ncs/v3.4.1/zephyr/dts/posix'
+     - 'D:/Tools/ncs/v3.4.1/zephyr/dts/arm64'
+     - 'D:/Tools/ncs/v3.4.1/zephyr/dts/arm'
+     - 'D:/Tools/ncs/v3.4.1/zephyr/dts/arc'
+     - 'D:/Tools/ncs/v3.4.1/zephyr/dts'
+  kconfig:
+    files:
+     - 'D:/Tools/ncs/v3.4.1/zephyr/boards/nordic/nrf54lm20dk/nrf54lm20dk_nrf54lm20b_cpuapp_defconfig'
+     - 'D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/peripheral_uart/prj.conf'
+     - 'D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/peripheral_uart/build_20b/peripheral_uart/zephyr/misc/generated/extra_kconfig_options.conf'
+     - 'D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/peripheral_uart/build_20b/peripheral_uart/zephyr/.config.sysbuild'
+    user-files:
+     - 'D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/peripheral_uart/prj.conf'
+  toolchain:
+    name: 'zephyr'
+    path: 'C:/ncs/toolchains/4f5b6ad6dd/opt/zephyr-sdk'
+  vendor-specific:
+    nordic:
+      svdfile: 'D:/Tools/ncs/v3.4.1/modules/hal/nordic/nrfx/bsp/stable/mdk/nrf54lm20b_application.svd'
+  zephyr:
+    version: '4.4.2'
+    zephyr-base: 'D:/Tools/ncs/v3.4.1/zephyr'
+version: '0.1.0'

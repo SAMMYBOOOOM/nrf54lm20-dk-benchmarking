@@ -1,0 +1,19 @@
+# ninja log v7
+18	148	8177870646356447	_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-mkdir	e1aef615429adea2
+18	148	8177870646356447	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/central_uart/build_tag/_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-mkdir	e1aef615429adea2
+148	278	8177870647653364	_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-download	83ecef02cc32eef8
+148	278	8177870647653364	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/central_uart/build_tag/_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-download	83ecef02cc32eef8
+278	409	8177870648972193	_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-update	e1de319d91292304
+278	409	8177870648972193	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/central_uart/build_tag/_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-update	e1de319d91292304
+409	543	8177870650314472	_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-patch	fb8cc564b3f12fca
+409	543	8177870650314472	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/central_uart/build_tag/_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-patch	fb8cc564b3f12fca
+543	674	8177870651616540	_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-configure	ba3f694c31327197
+543	674	8177870651616540	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/central_uart/build_tag/_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-configure	ba3f694c31327197
+15	24184	8177875027490989	_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-build	6d9bb5131dd17f79
+15	24184	8177875027490989	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/central_uart/build_tag/_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-build	6d9bb5131dd17f79
+24184	24255	8177875269190854	_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-install	4a7d81dbd94d5a58
+24184	24255	8177875269190854	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/central_uart/build_tag/_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-install	4a7d81dbd94d5a58
+24256	24414	8177875271368503	_sysbuild/sysbuild/images/CMakeFiles/central_uart-complete	48e321ecd31af0de
+24256	24414	8177875271368503	_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-done	48e321ecd31af0de
+24256	24414	8177875271368503	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/central_uart/build_tag/_sysbuild/sysbuild/images/CMakeFiles/central_uart-complete	48e321ecd31af0de
+24256	24414	8177875271368503	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/central_uart/build_tag/_sysbuild/sysbuild/images/central_uart-prefix/src/central_uart-stamp/central_uart-done	48e321ecd31af0de

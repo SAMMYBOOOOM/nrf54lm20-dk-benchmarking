@@ -1,0 +1,27 @@
+# ninja log v7
+20	118	8176184168149846	_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-mkdir	af0774599bd50093
+20	118	8176184168149846	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/blinky/build-tag/_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-mkdir	af0774599bd50093
+118	216	8176184169120908	_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-download	b8b64826acc00635
+118	216	8176184169120908	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/blinky/build-tag/_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-download	b8b64826acc00635
+216	316	8176184170120776	_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-update	274b3422b44ef08e
+216	316	8176184170120776	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/blinky/build-tag/_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-update	274b3422b44ef08e
+316	416	8176184171130173	_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-patch	5df91b7f251418
+316	416	8176184171130173	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/blinky/build-tag/_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-patch	5df91b7f251418
+416	512	8176184172099538	_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-configure	d3bf0cdbead008f0
+416	512	8176184172099538	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/blinky/build-tag/_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-configure	d3bf0cdbead008f0
+513	19757	8176184172198206	_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-build	bcedd34b5b98523a
+513	19757	8176184172198206	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/blinky/build-tag/_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-build	bcedd34b5b98523a
+19757	19822	8176184364642645	_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-install	786f32f279b48ed5
+19757	19822	8176184364642645	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/blinky/build-tag/_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-install	786f32f279b48ed5
+19822	19954	8176184366502345	_sysbuild/sysbuild/images/CMakeFiles/blinky-complete	e2ee4d152ab5f661
+19822	19954	8176184366502345	_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-done	e2ee4d152ab5f661
+19822	19954	8176184366502345	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/blinky/build-tag/_sysbuild/sysbuild/images/CMakeFiles/blinky-complete	e2ee4d152ab5f661
+19822	19954	8176184366502345	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/blinky/build-tag/_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-done	e2ee4d152ab5f661
+17	207	8176185253655979	_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-build	bcedd34b5b98523a
+17	207	8176185253655979	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/blinky/build-tag/_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-build	bcedd34b5b98523a
+207	270	8176185255558334	_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-install	786f32f279b48ed5
+207	270	8176185255558334	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/blinky/build-tag/_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-install	786f32f279b48ed5
+271	400	8176185257392093	_sysbuild/sysbuild/images/CMakeFiles/blinky-complete	e2ee4d152ab5f661
+271	400	8176185257392093	_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-done	e2ee4d152ab5f661
+271	400	8176185257392093	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/blinky/build-tag/_sysbuild/sysbuild/images/CMakeFiles/blinky-complete	e2ee4d152ab5f661
+271	400	8176185257392093	D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/blinky/build-tag/_sysbuild/sysbuild/images/blinky-prefix/src/blinky-stamp/blinky-done	e2ee4d152ab5f661

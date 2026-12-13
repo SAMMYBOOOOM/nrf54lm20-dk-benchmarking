@@ -1,0 +1,7 @@
+default: blinky
+build_dir: D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/blinky/build-tag
+domains:
+  - name: blinky
+    build_dir: D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/blinky/build-tag/blinky
+flash_order:
+  - blinky

@@ -1,0 +1,7 @@
+default: central_uart
+build_dir: D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/central_uart/build_tag
+domains:
+  - name: central_uart
+    build_dir: D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/central_uart/build_tag/central_uart
+flash_order:
+  - central_uart

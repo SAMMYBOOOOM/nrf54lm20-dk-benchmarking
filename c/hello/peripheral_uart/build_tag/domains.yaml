@@ -1,0 +1,7 @@
+default: peripheral_uart
+build_dir: D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/peripheral_uart/build_tag
+domains:
+  - name: peripheral_uart
+    build_dir: D:/School/Code/Rice/COMP_554/nrf54lm20-dk-benchmarking/c/hello/peripheral_uart/build_tag/peripheral_uart
+flash_order:
+  - peripheral_uart
