@@ -6,6 +6,10 @@ import * as $R from '@nordic.distro.nrf54/REGS.em'
 var txd: u8
 var rxd: u8
 
+// Buffer for register writes
+var txreg: u8
+var txval: u8
+
 export function init(): void {
     e$`NRF_TWIM21_S->ENABLE = 0`
     e$`NRF_TWIM21_S->INTENCLR = 0xffffffff`
@@ -73,4 +77,65 @@ export function readByte(address: u8, reg: u8): i32 {
     }
     e$`NRF_TWIM21_S->ENABLE = 0`
     return -1
+}
+
+// Returns true on success, false on bus error or timeout.
+export function writeByte(address: u8, reg: u8, value: u8): bool_t {
+    txreg = reg
+    txval = value
+
+    e$`uint8_t write_buf[2] = {txreg, txval}`
+
+    // Enable TWIM21 and select the target sensor.
+    e$`NRF_TWIM21_S->ENABLE = 6`
+    e$`NRF_TWIM21_S->ADDRESS = address`
+
+    // Clear previous events and errors.
+    e$`NRF_TWIM21_S->EVENTS_STOPPED = 0`
+    e$`NRF_TWIM21_S->EVENTS_ERROR = 0`
+    e$`NRF_TWIM21_S->EVENTS_LASTTX = 0`
+    e$`NRF_TWIM21_S->ERRORSRC = 7`
+
+    // Configure EasyDMA for a two-byte write.
+    e$`NRF_TWIM21_S->DMA.TX.PTR = (uint32_t)write_buf`
+    e$`NRF_TWIM21_S->DMA.TX.MAXCNT = 2`
+
+    // Automatically stop after transmitting both bytes.
+    e$`NRF_TWIM21_S->SHORTS = TWIM_SHORTS_LASTTX_STOP_Msk`
+
+    e$`__DMB()`
+    e$`NRF_TWIM21_S->TASKS_DMA.TX.START = 1`
+
+    for (const i of $range(1000)) {
+        if (e$`NRF_TWIM21_S->EVENTS_ERROR != 0`) {
+            let err: u32 = e$`NRF_TWIM21_S->ERRORSRC`
+            printf`TWIM21 write error: 0x%x\n`(err)
+            break
+        }
+
+        if (e$`NRF_TWIM21_S->EVENTS_STOPPED != 0`) {
+            let ok: bool_t = e$`NRF_TWIM21_S->ERRORSRC == 0 && NRF_TWIM21_S->DMA.TX.AMOUNT == 2`
+
+            e$`__DMB()`
+            e$`NRF_TWIM21_S->SHORTS = 0`
+            e$`NRF_TWIM21_S->ENABLE = 0`
+
+            return ok
+        }
+
+        Common.BusyWait.wait(10)
+    }
+
+    // Recover from an error or timeout.
+    e$`NRF_TWIM21_S->SHORTS = 0`
+    e$`NRF_TWIM21_S->TASKS_STOP = 1`
+
+    for (const i of $range(1000)) {
+        if (e$`NRF_TWIM21_S->EVENTS_STOPPED != 0`) break
+        Common.BusyWait.wait(10)
+    }
+
+    e$`NRF_TWIM21_S->ENABLE = 0`
+
+    return false
 }
