@@ -1,0 +1,47 @@
+# Zephyr / nRF Connect SDK build output
+**/build/
+**/build-*/
+build/
+twister-out*/
+**/twister-out*/
+
+# CMake and Ninja generated files
+**/CMakeCache.txt
+**/CMakeFiles/
+**/cmake_install.cmake
+**/compile_commands.json
+**/build.ninja
+**/.ninja_deps
+**/.ninja_log
+
+# Compiled firmware
+**/*.elf
+**/*.hex
+**/*.bin
+**/*.map
+
+# West metadata inside applications
+**/.west/
+
+# Visual Studio Code and other IDEs
+.vscode/
+**/.vscode/
+.idea/
+**/.idea/
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local configuration and credentials
+.env
+.env.*
+secrets.h
+credentials.h
+*.pem
+*.key

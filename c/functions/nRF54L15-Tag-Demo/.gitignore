@@ -1,0 +1,21 @@
+# Build output
+build*/
+twister-out*/
+
+# West workspace metadata (if this repo is used as a workspace topdir)
+.west/
+
+# OS / editor cruft
+.DS_Store
+*.swp
+*~
+
+# AI agent / assistant files (keep local, out of the shared repo)
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+.claude/
+.cursor/
+.cursorrules
+.github/copilot-instructions.md
+.aider*

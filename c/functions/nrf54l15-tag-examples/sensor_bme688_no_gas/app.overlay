@@ -1,0 +1,7 @@
+&i2c21 {
+	status = "okay";
+};
+
+&bme688 {
+	status = "okay";
+};
