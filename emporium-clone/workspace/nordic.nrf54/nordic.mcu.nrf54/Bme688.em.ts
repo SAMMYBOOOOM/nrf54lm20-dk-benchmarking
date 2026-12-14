@@ -223,6 +223,16 @@ var rawHumidity: u32
 var pressure: u32
 var rawPressure: u32
 
+// Gas resistance measurement state.
+// Compensated gas resistance is in ohms.
+var gasResistance: u32
+var rawGasResistance: u32
+var gasRange: u8
+
+// Gas measurement validity flags.
+var gasValid: bool_t
+var heaterStable: bool_t
+
 // Configure temperature-only measurements.
 export function configureTemperature(): bool_t {
 
@@ -794,3 +804,140 @@ export function configureGas(): bool_t {
         config == 0x00
 }
 
+// Bosch HIGH variant gas resistance compensation.
+// Result is in ohms.
+function compensateGasResistance(adc: u32, range: u8): u32 {
+
+    let v1: u32 = e$`262144UL >> range`
+
+    let v2: i32 = e$`((int32_t)adc - 512) * 3 + 4096`
+
+    if (v2 <= 0)
+        return 0
+
+    let result: u32 = e$`(10000UL * v1) / (uint32_t)v2`
+
+    return e$`result * 100`
+}
+
+// Trigger and acquire temperature, humidity,
+// pressure and gas resistance.
+export function measureGas(): bool_t {
+
+    gasValid = false
+    heaterStable = false
+
+    // Temperature oversampling x2.
+    // Pressure oversampling x16.
+    // Forced measurement mode.
+    if (!Twim21.writeByte(0x76, 0x74, 0x55))
+        return false
+
+    // Wait for the environmental conversions
+    // and gas heater operation to complete.
+    let ready: bool_t = false
+
+    for (const i of $range(500)) {
+
+        Common.BusyWait.wait(1000)
+
+        let status = Twim21.readByte(0x76, 0x1d)
+
+        if (status < 0)
+            return false
+
+        // New data available, with both measurement
+        // and gas measurement no longer active.
+        if (e$`(status & 0x80) != 0 && (status & 0x60) == 0`) {
+            ready = true
+            break
+        }
+    }
+
+    if (!ready) {
+        printf`BME688 measurement timeout\n`()
+        return false
+    }
+
+    // Read all four measurements in one transaction.
+    // Registers 0x1f through 0x2d.
+    if (!Twim21.readBytes(0x76, 0x1f, 15))
+        return false
+
+    // Pressure ADC registers.
+    let pMsb = Twim21.getByte(0)
+    let pLsb = Twim21.getByte(1)
+    let pXlsb = Twim21.getByte(2)
+
+    // Temperature ADC registers.
+    let tMsb = Twim21.getByte(3)
+    let tLsb = Twim21.getByte(4)
+    let tXlsb = Twim21.getByte(5)
+
+    // Humidity ADC registers.
+    let hMsb = Twim21.getByte(6)
+    let hLsb = Twim21.getByte(7)
+
+    // HIGH variant gas ADC registers.
+    let gMsb = Twim21.getByte(13)
+    let gLsb = Twim21.getByte(14)
+
+    // Assemble 20-bit pressure ADC.
+    rawPressure = e$`((uint32_t)pMsb << 12) | ((uint32_t)pLsb << 4) | ((uint32_t)pXlsb >> 4)`
+
+    // Assemble 20-bit temperature ADC.
+    rawTemperature = e$`((uint32_t)tMsb << 12) | ((uint32_t)tLsb << 4) | ((uint32_t)tXlsb >> 4)`
+
+    // Assemble 16-bit humidity ADC.
+    rawHumidity = e$`((uint32_t)hMsb << 8) | hLsb`
+
+    // Assemble 10-bit gas resistance ADC.
+    rawGasResistance = e$`((uint32_t)gMsb << 2) | ((uint32_t)gLsb >> 6)`
+
+    // Extract gas measurement range.
+    gasRange = e$`(uint8_t)(gLsb & 0x0f)`
+
+    // Extract gas measurement status flags.
+    gasValid = e$`(gLsb & 0x20) != 0`
+    heaterStable = e$`(gLsb & 0x10) != 0`
+
+    // Compensate temperature first to update t_fine.
+    temperature = compensateTemperature(rawTemperature)
+
+    // Compensate humidity and pressure.
+    humidity = compensateHumidity(rawHumidity)
+    pressure = compensatePressure(rawPressure)
+
+    // Only compensate valid gas measurements.
+    gasResistance = 0
+
+    if (gasValid && heaterStable) {
+        gasResistance = compensateGasResistance(
+            rawGasResistance, gasRange)
+    }
+
+    return pressure != 0 &&
+        gasValid &&
+        heaterStable &&
+        gasResistance != 0
+}
+
+export function getGasResistance(): u32 {
+    return gasResistance
+}
+
+export function getRawGasResistance(): u32 {
+    return rawGasResistance
+}
+
+export function getGasRange(): u8 {
+    return gasRange
+}
+
+export function isGasValid(): bool_t {
+    return gasValid
+}
+
+export function isHeaterStable(): bool_t {
+    return heaterStable
+}
