@@ -139,3 +139,93 @@ export function writeByte(address: u8, reg: u8, value: u8): bool_t {
 
     return false
 }
+
+// Number of valid bytes in the receive buffer.
+var burstLength: u8
+
+// Persistent RAM buffer for EasyDMA.
+function burstBufferAddress(): u32 {
+    e$`static uint8_t burst_buf[64]`
+    return e$`(uint32_t)burst_buf`
+}
+
+// Read 1..64 consecutive registers.
+// Returns true on success, false on error or timeout.
+export function readBytes(address: u8, reg: u8, length: u8): bool_t {
+    burstLength = 0
+
+    if (length == 0 || length > 64) return false
+
+    txd = reg
+    let rxptr: u32 = burstBufferAddress()
+
+    // Enable TWIM21 and select the sensor.
+    e$`NRF_TWIM21_S->ENABLE = 6`
+    e$`NRF_TWIM21_S->ADDRESS = address`
+
+    // Clear previous events and errors.
+    e$`NRF_TWIM21_S->EVENTS_STOPPED = 0`
+    e$`NRF_TWIM21_S->EVENTS_ERROR = 0`
+    e$`NRF_TWIM21_S->EVENTS_LASTTX = 0`
+    e$`NRF_TWIM21_S->EVENTS_LASTRX = 0`
+    e$`NRF_TWIM21_S->ERRORSRC = 7`
+
+    // Transmit one register address.
+    e$`NRF_TWIM21_S->DMA.TX.PTR = (uint32_t)&txd`
+    e$`NRF_TWIM21_S->DMA.TX.MAXCNT = 1`
+
+    // Receive multiple consecutive bytes.
+    e$`NRF_TWIM21_S->DMA.RX.PTR = rxptr`
+    e$`NRF_TWIM21_S->DMA.RX.MAXCNT = length`
+
+    // Repeated START after TX, STOP after RX.
+    e$`NRF_TWIM21_S->SHORTS = TWIM_SHORTS_LASTTX_DMA_RX_START_Msk | TWIM_SHORTS_LASTRX_STOP_Msk`
+
+    e$`__DMB()`
+    e$`NRF_TWIM21_S->TASKS_DMA.TX.START = 1`
+
+    for (const i of $range(2000)) {
+        if (e$`NRF_TWIM21_S->EVENTS_ERROR != 0`) {
+            let err: u32 = e$`NRF_TWIM21_S->ERRORSRC`
+            printf`TWIM21 burst read error: 0x%x\n`(err)
+            break
+        }
+
+        if (e$`NRF_TWIM21_S->EVENTS_STOPPED != 0`) {
+            let ok: bool_t = e$`NRF_TWIM21_S->ERRORSRC == 0 && NRF_TWIM21_S->DMA.TX.AMOUNT == 1 && NRF_TWIM21_S->DMA.RX.AMOUNT == length`
+
+            e$`__DMB()`
+            e$`NRF_TWIM21_S->SHORTS = 0`
+            e$`NRF_TWIM21_S->ENABLE = 0`
+
+            if (ok) burstLength = length
+
+            return ok
+        }
+
+        Common.BusyWait.wait(10)
+    }
+
+    // Recover from an error or timeout.
+    e$`NRF_TWIM21_S->SHORTS = 0`
+    e$`NRF_TWIM21_S->TASKS_STOP = 1`
+
+    for (const i of $range(1000)) {
+        if (e$`NRF_TWIM21_S->EVENTS_STOPPED != 0`) break
+        Common.BusyWait.wait(10)
+    }
+
+    e$`NRF_TWIM21_S->ENABLE = 0`
+
+    return false
+}
+
+// Retrieve a byte from the last successful burst read.
+// Returns -1 if the index is invalid.
+export function getByte(index: u8): i32 {
+    if (index >= burstLength) return -1
+
+    let rxptr: u32 = burstBufferAddress()
+
+    return e$`((volatile uint8_t*)rxptr)[index]`
+}
