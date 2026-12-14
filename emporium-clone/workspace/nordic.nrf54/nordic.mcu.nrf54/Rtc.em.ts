@@ -52,8 +52,10 @@ export function enableAux(thresh: T.RtcThresh, handler: Handler) {
 
 function enableChan(chan: u8, thresh: T.RtcThresh) {
     const hi_lo = readHiLo()
-    const lo_cc = thresh
-    const hi_cc = 0
+
+    const lo_cc: u32 = <u32>thresh
+    const hi_cc: u32 = <u32>(thresh >> 32)
+
     $R.GRTC.EVENTS_COMPARE[chan].$$ = 0
     $R.GRTC.CC[chan].CCL.$$ = lo_cc
     $R.GRTC.CC[chan].CCH.$$ = hi_cc

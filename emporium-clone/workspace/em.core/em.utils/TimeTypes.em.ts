@@ -21,7 +21,7 @@ export class TimeParts extends $struct {
     milliseconds: u32
 }
 
-export type RtcThresh = u32
+export type RtcThresh = u64
 export type Secs24p8 = u32
 export type Secs30p2 = u32
 
@@ -81,7 +81,7 @@ export function Secs30p2_ZERO(): Secs30p2 {
 }
 
 export function Secs30p2ToUsecs(s30p2: Secs30p2): u64 {
-    return s30p2 * 250_000
+    return (<u64>s30p2) * 250_000
 }
 
 export function UsecsToRawSubs(usecs: u32): u32 {
