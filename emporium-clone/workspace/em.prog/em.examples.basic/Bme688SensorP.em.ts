@@ -54,16 +54,18 @@ export function em$run() {
         printf`Gas configuration FAILED\n`()
         return
     }
-    sensorF.$$.post()
+    alarm.$$.wakeupAligned(T.Secs30p2_initMsecs(10_000))
     FiberMgr.run()
 }
 
 function sensorFB(a: arg_t) {
     if (!converting) {
+
         if (!Bme688.startGasMeasurement()) {
             printf`BME688 measurement failed\n`()
             return
         }
+
         converting = true
         retries = 0
         alarm.$$.wakeup(T.Secs30p2_initMsecs(500))
@@ -71,34 +73,44 @@ function sensorFB(a: arg_t) {
     }
 
     let status = Bme688.gasMeasurementStatus()
+
     if (status == 0 && retries < 2) {
         retries = retries + 1
         alarm.$$.wakeup(T.Secs30p2_initMsecs(250))
         return
     }
+
     converting = false
+
     if (status == 0) {
         printf`BME688 measurement timeout\n`()
         return
     }
+
     if (status < 0 || !Bme688.readGasMeasurement()) {
         printf`BME688 measurement failed\n`()
         return
     }
+
     let temp: i32 = Bme688.getTemperature()
     let rawHum: u32 = Bme688.getHumidity()
     let hum: i32 = e$`(int32_t)((rawHum + 5) / 10)`
     let press: i32 = Bme688.getPressure()
     let gas: u32 = Bme688.getGasResistance()
+
     printf`Temperature: `()
     printDecimal(temp)
     printf` C\n`()
+
     printf`Humidity: `()
     printDecimal(hum)
     printf` %%\n`()
+
     printf`Pressure: `()
     printDecimal(press)
     printf` hPa\n`()
+
     printf`Gas resistance: %d ohm\n\n`(gas)
-    alarm.$$.wakeup(T.Secs30p2_initMsecs(10_000))
+
+    alarm.$$.wakeupAligned(T.Secs30p2_initMsecs(10_000))
 }
