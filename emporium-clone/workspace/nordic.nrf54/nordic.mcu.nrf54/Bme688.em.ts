@@ -674,3 +674,123 @@ export function printGasCalibration(): void {
 export function getVariantId(): u8 {
     return variant_id
 }
+
+// Calculate heater resistance for a target temperature.
+// Assume ambient temperature is 25 degrees Celsius,
+// matching the Zephyr BME680 driver.
+function calculateHeaterResistance(target: u16): u8 {
+
+    if (target > 400)
+        target = 400
+
+    let v1: i32 = e$`((25 * (int32_t)par_gh3) / 1000) * 256`
+
+    let v2: i32 = e$`((int32_t)par_gh2 + 154009) * target * 5`
+
+    v2 = e$`v2 / 100`
+    v2 = e$`(v2 + 3276800) / 10`
+    v2 = e$`((int32_t)par_gh1 + 784) * v2`
+
+    let v3: i32 = e$`v1 + (v2 / 2)`
+
+    let v4: i32 = e$`v3 / (res_heat_range + 4)`
+
+    let v5: i32 = e$`131 * (int32_t)res_heat_val + 65536`
+
+    let resistance: i32 = e$`((v4 / v5) - 250) * 34`
+
+    return e$`(uint8_t)((resistance + 50) / 100)`
+}
+
+// Encode heater duration in milliseconds.
+function calculateGasWait(duration: u16): u8 {
+
+    if (duration >= 0xfc0)
+        return 0xff
+
+    let factor: u8 = 0
+
+    while (duration > 0x3f) {
+
+        duration = e$`duration / 4`
+        factor = factor + 1
+    }
+
+    return e$`(uint8_t)(duration + factor * 64)`
+}
+
+// Configure temperature, humidity, pressure and gas resistance.
+export function configureGas(): bool_t {
+
+    // Reuse the existing environmental configuration.
+    if (!configurePressure())
+        return false
+
+    // Only support the BME688 HIGH gas sensor variant.
+    if (variant_id != 0x01) {
+        printf`Unsupported gas sensor variant\n`()
+        return false
+    }
+
+    // Match the Zephyr heater configuration.
+    let heaterResistance = calculateHeaterResistance(320)
+    let heaterDuration = calculateGasWait(197)
+
+    printf`Calculated RES_HEAT_0: 0x%x\n`(heaterResistance)
+    printf`Calculated GAS_WAIT_0: 0x%x\n`(heaterDuration)
+
+    // Humidity oversampling x1.
+    if (!Twim21.writeByte(0x76, 0x72, 0x01))
+        return false
+
+    // Disable IIR filtering.
+    if (!Twim21.writeByte(0x76, 0x75, 0x00))
+        return false
+
+    // Configure heater profile 0.
+    if (!Twim21.writeByte(0x76, 0x5a, heaterResistance))
+        return false
+
+    if (!Twim21.writeByte(0x76, 0x64, heaterDuration))
+        return false
+
+    // Enable the gas heater.
+    if (!Twim21.writeByte(0x76, 0x70, 0x00))
+        return false
+
+    // Enable HIGH variant gas measurement using profile 0.
+    if (!Twim21.writeByte(0x76, 0x71, 0x20))
+        return false
+
+    // Temperature oversampling x2.
+    // Pressure oversampling x16.
+    // Sleep mode.
+    if (!Twim21.writeByte(0x76, 0x74, 0x54))
+        return false
+
+    // Verify the configuration registers.
+    let ctrlHum = Twim21.readByte(0x76, 0x72)
+    let ctrlMeas = Twim21.readByte(0x76, 0x74)
+    let ctrlGas0 = Twim21.readByte(0x76, 0x70)
+    let ctrlGas1 = Twim21.readByte(0x76, 0x71)
+    let resHeat = Twim21.readByte(0x76, 0x5a)
+    let gasWait = Twim21.readByte(0x76, 0x64)
+    let config = Twim21.readByte(0x76, 0x75)
+
+    printf`CTRL_HUM: 0x%x\n`(ctrlHum)
+    printf`CTRL_MEAS: 0x%x\n`(ctrlMeas)
+    printf`CTRL_GAS_0: 0x%x\n`(ctrlGas0)
+    printf`CTRL_GAS_1: 0x%x\n`(ctrlGas1)
+    printf`RES_HEAT_0: 0x%x\n`(resHeat)
+    printf`GAS_WAIT_0: 0x%x\n`(gasWait)
+    printf`CONFIG: 0x%x\n`(config)
+
+    return ctrlHum == 0x01 &&
+        ctrlMeas == 0x54 &&
+        ctrlGas0 == 0x00 &&
+        ctrlGas1 == 0x20 &&
+        resHeat == heaterResistance &&
+        gasWait == heaterDuration &&
+        config == 0x00
+}
+
