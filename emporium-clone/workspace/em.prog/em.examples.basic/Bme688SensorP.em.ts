@@ -9,6 +9,11 @@ import * as Bme688 from '@nordic.mcu.nrf54/Bme688.em'
 const alarm = $config<AlarmMgr.Obj>()
 const sensorF = $config<FiberMgr.Obj>()
 
+// AlarmMgr uses quarter-second ticks, rounded down at scheduling.
+// Two ticks give approximately 250–500 ms for the conversion.
+var converting: bool_t = false
+var retries: u8 = 0
+
 export namespace em$meta {
     export function em$construct() {
         sensorF.$$val = FiberMgr.em$meta.create($cb(sensorFB))
@@ -54,7 +59,29 @@ export function em$run() {
 }
 
 function sensorFB(a: arg_t) {
-    if (!Bme688.measureGas()) {
+    if (!converting) {
+        if (!Bme688.startGasMeasurement()) {
+            printf`BME688 measurement failed\n`()
+            return
+        }
+        converting = true
+        retries = 0
+        alarm.$$.wakeup(T.Secs30p2_initMsecs(500))
+        return
+    }
+
+    let status = Bme688.gasMeasurementStatus()
+    if (status == 0 && retries < 2) {
+        retries = retries + 1
+        alarm.$$.wakeup(T.Secs30p2_initMsecs(250))
+        return
+    }
+    converting = false
+    if (status == 0) {
+        printf`BME688 measurement timeout\n`()
+        return
+    }
+    if (status < 0 || !Bme688.readGasMeasurement()) {
         printf`BME688 measurement failed\n`()
         return
     }

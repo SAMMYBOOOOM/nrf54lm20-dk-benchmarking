@@ -751,24 +751,36 @@ function compensateGasResistance(adc: u32, range: u8): u32 {
     return e$`result * 100`
 }
 
-export function measureGas(): bool_t {
+// Start a forced conversion without waiting for completion.
+export function startGasMeasurement(): bool_t {
     gasValid = false
     heaterStable = false
-    if (!Twim21.writeByte(0x76, 0x74, 0x55)) return false
-    let ready: bool_t = false
+    return Twim21.writeByte(0x76, 0x74, 0x55)
+}
+
+// Return -1 on I2C error, 0 while converting, or 1 when ready.
+export function gasMeasurementStatus(): i32 {
+    let status = Twim21.readByte(0x76, 0x1d)
+    if (status < 0) return -1
+    if (e$`(status & 0x80) != 0 && (status & 0x60) == 0`) return 1
+    return 0
+}
+
+// Retain the synchronous API for existing test applications.
+export function measureGas(): bool_t {
+    if (!startGasMeasurement()) return false
     for (const i of $range(500)) {
         Common.BusyWait.wait(1000)
-        let status = Twim21.readByte(0x76, 0x1d)
+        let status = gasMeasurementStatus()
         if (status < 0) return false
-        if (e$`(status & 0x80) != 0 && (status & 0x60) == 0`) {
-            ready = true
-            break
-        }
+        if (status == 1) return readGasMeasurement()
     }
-    if (!ready) {
-        printf`BME688 measurement timeout\n`()
-        return false
-    }
+    printf`BME688 measurement timeout\n`()
+    return false
+}
+
+// Call only after gasMeasurementStatus() reports ready.
+export function readGasMeasurement(): bool_t {
     if (!Twim21.readBytes(0x76, 0x1f, 15)) return false
     let pMsb = Twim21.getByte(0)
     let pLsb = Twim21.getByte(1)
