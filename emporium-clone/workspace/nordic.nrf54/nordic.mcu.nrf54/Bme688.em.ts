@@ -30,6 +30,19 @@ var par_p8: i16
 var par_p9: i16
 var par_p10: u8
 
+// Factory gas heater calibration coefficients.
+var par_gh1: i8
+var par_gh2: i16
+var par_gh3: i8
+
+// Gas heater calibration parameters.
+var res_heat_range: u8
+var res_heat_val: i8
+var range_sw_err: i8
+
+// Sensor variant identifier.
+var variant_id: u8
+
 // Read and decode temperature calibration coefficients.
 export function readCalibration(): bool_t {
 
@@ -601,4 +614,63 @@ export function getRawPressure(): u32 {
 
 export function getPressure(): u32 {
     return pressure
+}
+
+// Read and decode gas heater calibration coefficients.
+export function readGasCalibration(): bool_t {
+
+    // Read sensor variant ID.
+    let variant = Twim21.readByte(0x76, 0xf0)
+
+    if (variant < 0)
+        return false
+
+    variant_id = e$`(uint8_t)variant`
+
+    // Read gas heater calibration registers.
+    if (!Twim21.readBytes(0x76, 0xeb, 4))
+        return false
+
+    let gh2l = Twim21.getByte(0)
+    let gh2h = Twim21.getByte(1)
+    let gh1r = Twim21.getByte(2)
+    let gh3r = Twim21.getByte(3)
+
+    par_gh1 = e$`(int8_t)gh1r`
+    par_gh2 = e$`(int16_t)((gh2h << 8) | gh2l)`
+    par_gh3 = e$`(int8_t)gh3r`
+
+    // Read heater resistance calibration.
+    let heatVal = Twim21.readByte(0x76, 0x00)
+    let heatRange = Twim21.readByte(0x76, 0x02)
+    let rangeError = Twim21.readByte(0x76, 0x04)
+
+    if (heatVal < 0 || heatRange < 0 || rangeError < 0)
+        return false
+
+    res_heat_val = e$`(int8_t)heatVal`
+
+    res_heat_range = e$`(uint8_t)((heatRange & 0x30) >> 4)`
+
+    range_sw_err = e$`((int8_t)(rangeError & 0xf0)) / 16`
+
+    return true
+}
+
+// Print gas heater calibration coefficients.
+export function printGasCalibration(): void {
+
+    printf`Variant ID: 0x%x\n`(variant_id)
+
+    printf`par_gh1: %d\n`(par_gh1)
+    printf`par_gh2: %d\n`(par_gh2)
+    printf`par_gh3: %d\n`(par_gh3)
+
+    printf`res_heat_range: %d\n`(res_heat_range)
+    printf`res_heat_val: %d\n`(res_heat_val)
+    printf`range_sw_err: %d\n`(range_sw_err)
+}
+
+export function getVariantId(): u8 {
+    return variant_id
 }
