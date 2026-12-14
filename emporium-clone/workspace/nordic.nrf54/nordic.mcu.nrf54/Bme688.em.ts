@@ -18,6 +18,18 @@ var par_h5: i8
 var par_h6: u8
 var par_h7: i8
 
+// Factory pressure calibration coefficients.
+var par_p1: u16
+var par_p2: i16
+var par_p3: i8
+var par_p4: i16
+var par_p5: i16
+var par_p6: i8
+var par_p7: i8
+var par_p8: i16
+var par_p9: i16
+var par_p10: u8
+
 // Read and decode temperature calibration coefficients.
 export function readCalibration(): bool_t {
 
@@ -71,6 +83,56 @@ export function readHumidityCalibration(): bool_t {
     return true
 }
 
+// Read and decode pressure calibration coefficients.
+export function readPressureCalibration(): bool_t {
+
+    // Registers 0x8e through 0x95.
+    if (!Twim21.readBytes(0x76, 0x8e, 8))
+        return false
+
+    let p1l = Twim21.getByte(0)
+    let p1h = Twim21.getByte(1)
+    let p2l = Twim21.getByte(2)
+    let p2h = Twim21.getByte(3)
+    let p3r = Twim21.getByte(4)
+    let p4l = Twim21.getByte(6)
+    let p4h = Twim21.getByte(7)
+
+    par_p1 = e$`(uint16_t)((p1h << 8) | p1l)`
+    par_p2 = e$`(int16_t)((p2h << 8) | p2l)`
+    par_p3 = e$`(int8_t)p3r`
+    par_p4 = e$`(int16_t)((p4h << 8) | p4l)`
+
+    // Registers 0x96 through 0x99.
+    if (!Twim21.readBytes(0x76, 0x96, 4))
+        return false
+
+    let p5l = Twim21.getByte(0)
+    let p5h = Twim21.getByte(1)
+    let p7r = Twim21.getByte(2)
+    let p6r = Twim21.getByte(3)
+
+    par_p5 = e$`(int16_t)((p5h << 8) | p5l)`
+    par_p7 = e$`(int8_t)p7r`
+    par_p6 = e$`(int8_t)p6r`
+
+    // Registers 0x9c through 0xa0.
+    if (!Twim21.readBytes(0x76, 0x9c, 5))
+        return false
+
+    let p8l = Twim21.getByte(0)
+    let p8h = Twim21.getByte(1)
+    let p9l = Twim21.getByte(2)
+    let p9h = Twim21.getByte(3)
+    let p10r = Twim21.getByte(4)
+
+    par_p8 = e$`(int16_t)((p8h << 8) | p8l)`
+    par_p9 = e$`(int16_t)((p9h << 8) | p9l)`
+    par_p10 = p10r
+
+    return par_p1 != 0
+}
+
 // Initialize the sensor.
 export function init(): bool_t {
     Twim21.init()
@@ -118,6 +180,20 @@ export function printHumidityCalibration(): void {
     printf`par_h7: %d\n`(par_h7)
 }
 
+export function printPressureCalibration(): void {
+
+    printf`par_p1: %d\n`(par_p1)
+    printf`par_p2: %d\n`(par_p2)
+    printf`par_p3: %d\n`(par_p3)
+    printf`par_p4: %d\n`(par_p4)
+    printf`par_p5: %d\n`(par_p5)
+    printf`par_p6: %d\n`(par_p6)
+    printf`par_p7: %d\n`(par_p7)
+    printf`par_p8: %d\n`(par_p8)
+    printf`par_p9: %d\n`(par_p9)
+    printf`par_p10: %d\n`(par_p10)
+}
+
 // Temperature compensation state.
 // Also required for future pressure and humidity compensation.
 var t_fine: i32
@@ -128,6 +204,11 @@ var rawTemperature: u32
 // Compensated humidity is in thousandths of percent RH.
 var humidity: u32
 var rawHumidity: u32
+
+// Pressure measurement state.
+// Compensated pressure is in Pascals.
+var pressure: u32
+var rawPressure: u32
 
 // Configure temperature-only measurements.
 export function configureTemperature(): bool_t {
@@ -363,4 +444,161 @@ export function getRawHumidity(): u32 {
 
 export function getHumidity(): u32 {
     return humidity
+}
+
+// Configure temperature, humidity and pressure.
+export function configurePressure(): bool_t {
+
+    // Reuse the temperature and humidity configuration.
+    if (!configureHumidity())
+        return false
+
+    // Temperature oversampling x2.
+    // Pressure oversampling x2.
+    // Sleep mode.
+    if (!Twim21.writeByte(0x76, 0x74, 0x48))
+        return false
+
+    let ctrlHum = Twim21.readByte(0x76, 0x72)
+    let ctrlMeas = Twim21.readByte(0x76, 0x74)
+
+    printf`CTRL_HUM: 0x%x\n`(ctrlHum)
+    printf`CTRL_MEAS: 0x%x\n`(ctrlMeas)
+
+    return ctrlHum == 0x02 && ctrlMeas == 0x48
+}
+
+// Bosch integer pressure compensation.
+// Result is in Pascals.
+// Returns zero if compensation fails.
+function compensatePressure(adc: u32): u32 {
+
+    let v1: i32 = e$`(t_fine >> 1) - 64000`
+
+    let quarter: i32 = e$`v1 >> 2`
+
+    let squared: i32 = e$`(int32_t)(((int64_t)quarter * quarter) >> 11)`
+
+    let v2: i32 = e$`(int32_t)(((int64_t)squared * par_p6) >> 2)`
+
+    v2 = e$`v2 + ((int32_t)v1 * par_p5 * 2)`
+
+    v2 = e$`(v2 >> 2) + ((int32_t)par_p4 * 65536)`
+
+    squared = e$`(int32_t)(((int64_t)quarter * quarter) >> 13)`
+
+    let p3Term: i32 = e$`(int32_t)(((int64_t)squared * par_p3 * 32) >> 3)`
+
+    let p2Term: i32 = e$`(int32_t)(((int64_t)par_p2 * v1) >> 1)`
+
+    v1 = e$`(p3Term + p2Term) >> 18`
+
+    v1 = e$`(int32_t)(((int64_t)(32768 + v1) * par_p1) >> 15)`
+
+    // Prevent division by zero.
+    if (v1 <= 0)
+        return 0
+
+    let p: i32 = e$`1048576 - (int32_t)adc`
+
+    p = e$`(int32_t)(((int64_t)p - (v2 >> 12)) * 3125)`
+
+    if (p >= 0x40000000)
+        p = e$`(p / v1) * 2`
+    else
+        p = e$`(int32_t)(((int64_t)p * 2) / v1)`
+
+    let pShift3: i32 = e$`p >> 3`
+
+    squared = e$`(int32_t)(((int64_t)pShift3 * pShift3) >> 13)`
+
+    v1 = e$`(int32_t)(((int64_t)par_p9 * squared) >> 12)`
+
+    v2 = e$`(int32_t)(((int64_t)(p >> 2) * par_p8) >> 13)`
+
+    let pShift8: i32 = e$`p >> 8`
+
+    let v3: i32 = e$`(int32_t)(((int64_t)pShift8 * pShift8 * pShift8 * par_p10) >> 17)`
+
+    p = e$`p + ((v1 + v2 + v3 + ((int32_t)par_p7 * 128)) >> 4)`
+
+    if (p <= 0)
+        return 0
+
+    return e$`(uint32_t)p`
+}
+
+// Trigger and acquire temperature, humidity and pressure.
+export function measurePressure(): bool_t {
+
+    // Temperature x2, pressure x2, forced mode.
+    if (!Twim21.writeByte(0x76, 0x74, 0x49))
+        return false
+
+    // Allow all three conversions to complete.
+    Common.BusyWait.wait(40000)
+
+    let ready: bool_t = false
+
+    for (const i of $range(100)) {
+
+        let status = Twim21.readByte(0x76, 0x1d)
+
+        if (status < 0)
+            return false
+
+        if (e$`(status & 0x80) != 0 && (status & 0x20) == 0`) {
+            ready = true
+            break
+        }
+
+        Common.BusyWait.wait(1000)
+    }
+
+    if (!ready) {
+        printf`BME688 measurement timeout\n`()
+        return false
+    }
+
+    // Read pressure, temperature and humidity
+    // in a single eight-byte transaction.
+    if (!Twim21.readBytes(0x76, 0x1f, 8))
+        return false
+
+    let pMsb = Twim21.getByte(0)
+    let pLsb = Twim21.getByte(1)
+    let pXlsb = Twim21.getByte(2)
+
+    let tMsb = Twim21.getByte(3)
+    let tLsb = Twim21.getByte(4)
+    let tXlsb = Twim21.getByte(5)
+
+    let hMsb = Twim21.getByte(6)
+    let hLsb = Twim21.getByte(7)
+
+    // Assemble 20-bit pressure ADC.
+    rawPressure = e$`((uint32_t)pMsb << 12) | ((uint32_t)pLsb << 4) | ((uint32_t)pXlsb >> 4)`
+
+    // Assemble 20-bit temperature ADC.
+    rawTemperature = e$`((uint32_t)tMsb << 12) | ((uint32_t)tLsb << 4) | ((uint32_t)tXlsb >> 4)`
+
+    // Assemble 16-bit humidity ADC.
+    rawHumidity = e$`((uint32_t)hMsb << 8) | hLsb`
+
+    // Temperature compensation updates t_fine.
+    temperature = compensateTemperature(rawTemperature)
+
+    // Both depend on the updated temperature.
+    humidity = compensateHumidity(rawHumidity)
+    pressure = compensatePressure(rawPressure)
+
+    return pressure != 0
+}
+
+export function getRawPressure(): u32 {
+    return rawPressure
+}
+
+export function getPressure(): u32 {
+    return pressure
 }
